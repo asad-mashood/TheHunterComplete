@@ -146,4 +146,5 @@ Assets/Scripts/HuntSettings.cs
 Assets/Scripts/Interface.cs
 Assets/Scripts/Island.cs
 Assets/Scripts/ValleyObstacle.cs
+Assets/Scripts/ValleyOutput.cs
 Assets/Settings/Hunt Rules.asset

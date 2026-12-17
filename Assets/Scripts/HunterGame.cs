@@ -155,7 +155,7 @@ public class HunterGame : MonoBehaviour {
   if(!ui.Playing||g.showMap||g.Cabin||g.TaskOnly)return;
   var target=g.Target();
   var mark=target==null?g.hero.p+Hunt.Forward(g.yaw)*14+V.UnitY*1.06f:target.p+V.UnitY*(target.species==1?.34f:target.type==2?.76f:1.17f);
-  var screen=cam.WorldToScreenPoint(Vec(mark));
+  var screen=cam.WorldToViewportPoint(Vec(mark));screen.x*=Screen.width;screen.y*=Screen.height;
   float x=(screen.x-Screen.width/2f)/scale+640,y=(Screen.height/2f-screen.y)/scale+360;
   y=Mathf.Clamp(y,176,544);float len=10-g.steady*5;
   int tint=target!=null?0xffd16a:0xffffff;
@@ -219,6 +219,12 @@ public class HunterGame : MonoBehaviour {
 
  }
  void OnApplicationFocus(bool focus){if(!focus&&ui.Playing)ui.Escape();}
+ RenderTexture high;
+ Camera output;
+ void OnDestroy(){
+  if(high){cam.targetTexture=null;high.Release();Destroy(high);}
+  if(output)Destroy(output.gameObject);
+ }
  void ApplyDisplay(int q){
   int width=new[]{1280,1920,3840}[q];
   QualitySettings.shadowDistance=q==0?28:q==1?48:68;
@@ -227,10 +233,26 @@ public class HunterGame : MonoBehaviour {
   QualitySettings.anisotropicFiltering=AnisotropicFiltering.ForceEnable;
   QualitySettings.antiAliasing=q==1?4:2;
   QualitySettings.globalTextureMipmapLimit=q==0?2:q==1?1:0;
-  if(!Application.isEditor)Screen.SetResolution(width,width*9/16,FullScreenMode.FullScreenWindow);
+  if(!Application.isEditor){
+   Screen.SetResolution(width,width*9/16,FullScreenMode.FullScreenWindow);
+   if(high){cam.targetTexture=null;high.Release();Destroy(high);high=null;}
+   if(output)output.enabled=false;
+   if(q==2){
+    high=new RenderTexture(3840,2160,24,RenderTextureFormat.ARGB32){name="Valley UHD",filterMode=FilterMode.Bilinear,antiAliasing=1};
+    if(high.Create()){
+     if(!output){
+      var presentation=new GameObject("UHD presentation");
+      output=presentation.AddComponent<Camera>();output.cullingMask=0;
+      output.depth=cam.depth+1;output.clearFlags=CameraClearFlags.Nothing;
+      presentation.AddComponent<ValleyOutput>();
+     }
+     output.GetComponent<ValleyOutput>().scene=high;cam.targetTexture=high;output.enabled=true;
+    }else{Destroy(high);high=null;}
+   }
+  }
   Invoke(nameof(ReportDisplay),1.4f);
  }
- void ReportDisplay(){Debug.Log("Valley display "+Screen.width+" x "+Screen.height+" / "+ui.quality);}
+ void ReportDisplay(){if(!Application.isEditor && System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-valleyPreview")>=0)ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(System.IO.Path.GetTempPath(),"ValleyDisplayCheck.png"));Debug.Log("Valley display "+Screen.width+" x "+Screen.height+" / "+ui.quality+" scene "+cam.pixelWidth+" x "+cam.pixelHeight);}
  void Start(){ApplyDisplay(ui.quality);}
  void Update(){
   var g=ui.g;
@@ -321,5 +343,6 @@ public class HunterGame : MonoBehaviour {
   Reticle(ui.g,s);ui.UI();
  }
 }
+
 
 

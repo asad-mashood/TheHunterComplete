@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><NuGetAudit>false</NuGetAudit></PropertyGroup><ItemGroup><Compile Include="../Assets/Scripts/Hunt.cs;../Assets/Scripts/Island.cs;../Assets/Scripts/Interface.cs" /></ItemGroup></Project>
+
+

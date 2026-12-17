@@ -1,0 +1,149 @@
+THE HUNTER    /    ASSET INVENTORY
+
+These files are included in the portable Unity project. Each ships with its Unity metadata.
+
+Assets/Documentation/Credits.txt
+Assets/Documentation/FieldGuide.txt
+Assets/Editor/EditionAssemble.cs
+Assets/Editor/HunterBuild.cs
+Assets/Materials/Valley Sun.mat
+Assets/Models/Ash.asset
+Assets/Models/Bram Market.asset
+Assets/Models/Bram.asset
+Assets/Models/Buffalo.asset
+Assets/Models/Canopy tree 01.asset
+Assets/Models/Canopy tree 02.asset
+Assets/Models/Canopy tree 03.asset
+Assets/Models/Canopy tree 04.asset
+Assets/Models/Canopy tree 05.asset
+Assets/Models/Canopy tree 06.asset
+Assets/Models/Canopy tree 07.asset
+Assets/Models/Canopy tree 08.asset
+Assets/Models/Canopy tree 09.asset
+Assets/Models/Canopy tree 10.asset
+Assets/Models/Canopy tree 11.asset
+Assets/Models/Canopy tree 12.asset
+Assets/Models/Canopy tree 13.asset
+Assets/Models/Canopy tree 14.asset
+Assets/Models/Canopy tree 15.asset
+Assets/Models/Canopy tree 16.asset
+Assets/Models/Cow.asset
+Assets/Models/Flood Lodge.asset
+Assets/Models/Forest border and grass.asset
+Assets/Models/Goat.asset
+Assets/Models/Kael.asset
+Assets/Models/Koba.asset
+Assets/Models/Meadow deer.asset
+Assets/Models/Mira.asset
+Assets/Models/Moss rock.asset
+Assets/Models/Nara.asset
+Assets/Models/Pip.asset
+Assets/Models/Rabbit.asset
+Assets/Models/Rino.asset
+Assets/Models/River valley.asset
+Assets/Models/Sampwa.asset
+Assets/Models/Sherni.asset
+Assets/Models/Sheru Bhai.asset
+Assets/Models/Tala.asset
+Assets/Models/Thatch hut.asset
+Assets/Models/Trail log.asset
+Assets/Models/Trail Ranger.asset
+Assets/Models/Valley warden.asset
+Assets/Models/Wild boar.asset
+Assets/Models/Wolf.asset
+Assets/Prefabs/Ash.prefab
+Assets/Prefabs/Bram Market.prefab
+Assets/Prefabs/Bram.prefab
+Assets/Prefabs/Buffalo.prefab
+Assets/Prefabs/Canopy tree 01.prefab
+Assets/Prefabs/Canopy tree 02.prefab
+Assets/Prefabs/Canopy tree 03.prefab
+Assets/Prefabs/Canopy tree 04.prefab
+Assets/Prefabs/Canopy tree 05.prefab
+Assets/Prefabs/Canopy tree 06.prefab
+Assets/Prefabs/Canopy tree 07.prefab
+Assets/Prefabs/Canopy tree 08.prefab
+Assets/Prefabs/Canopy tree 09.prefab
+Assets/Prefabs/Canopy tree 10.prefab
+Assets/Prefabs/Canopy tree 11.prefab
+Assets/Prefabs/Canopy tree 12.prefab
+Assets/Prefabs/Canopy tree 13.prefab
+Assets/Prefabs/Canopy tree 14.prefab
+Assets/Prefabs/Canopy tree 15.prefab
+Assets/Prefabs/Canopy tree 16.prefab
+Assets/Prefabs/Cow.prefab
+Assets/Prefabs/Flood Lodge.prefab
+Assets/Prefabs/Forest border and grass.prefab
+Assets/Prefabs/Goat.prefab
+Assets/Prefabs/Kael.prefab
+Assets/Prefabs/Koba.prefab
+Assets/Prefabs/Meadow deer.prefab
+Assets/Prefabs/Mira.prefab
+Assets/Prefabs/Moss rock.prefab
+Assets/Prefabs/Nara.prefab
+Assets/Prefabs/Pip.prefab
+Assets/Prefabs/Rabbit.prefab
+Assets/Prefabs/Rino.prefab
+Assets/Prefabs/River valley.prefab
+Assets/Prefabs/Sampwa.prefab
+Assets/Prefabs/Sherni.prefab
+Assets/Prefabs/Sheru Bhai.prefab
+Assets/Prefabs/Tala.prefab
+Assets/Prefabs/Thatch hut.prefab
+Assets/Prefabs/Trail log.prefab
+Assets/Prefabs/Trail Ranger.prefab
+Assets/Prefabs/Valley warden.prefab
+Assets/Prefabs/Wild boar.prefab
+Assets/Prefabs/Wolf.prefab
+Assets/Resources/alert.wav
+Assets/Resources/Aurora.png
+Assets/Resources/bark_brown_01.jpg
+Assets/Resources/BebasNeue-Regular.ttf
+Assets/Resources/call.wav
+Assets/Resources/Canopy.shader
+Assets/Resources/cow.bytes
+Assets/Resources/forest.wav
+Assets/Resources/forest_ground_04.jpg
+Assets/Resources/Frostwing.png
+Assets/Resources/fx0.ogg
+Assets/Resources/fx1.ogg
+Assets/Resources/fx2.ogg
+Assets/Resources/goat.bytes
+Assets/Resources/grass_path_2.jpg
+Assets/Resources/grunt.wav
+Assets/Resources/Levels/0 The Edge.asset
+Assets/Resources/Levels/1 Mist River.asset
+Assets/Resources/Levels/2 Ember Camp.asset
+Assets/Resources/loss.wav
+Assets/Resources/Medal0.png
+Assets/Resources/Medal1.png
+Assets/Resources/Medal2.png
+Assets/Resources/Medal3.png
+Assets/Resources/Medal4.png
+Assets/Resources/Medal5.png
+Assets/Resources/menu.wav
+Assets/Resources/OFL.txt
+Assets/Resources/Orchid.png
+Assets/Resources/pulse.wav
+Assets/Resources/rabbit.bytes
+Assets/Resources/rain.wav
+Assets/Resources/release.wav
+Assets/Resources/reward.wav
+Assets/Resources/Savanna.bytes
+Assets/Resources/SheruVictory.wav
+Assets/Resources/Stag.bytes
+Assets/Resources/Sunflare.png
+Assets/Resources/swing.wav
+Assets/Resources/ValleySky.shader
+Assets/Resources/win.wav
+Assets/Resources/wind.wav
+Assets/Resources/wolf.bytes
+Assets/Scenes/Jungle.unity
+Assets/Scripts/HabitatPlan.cs
+Assets/Scripts/Hunt.cs
+Assets/Scripts/HunterGame.cs
+Assets/Scripts/HuntSettings.cs
+Assets/Scripts/Interface.cs
+Assets/Scripts/Island.cs
+Assets/Scripts/ValleyObstacle.cs
+Assets/Settings/Hunt Rules.asset

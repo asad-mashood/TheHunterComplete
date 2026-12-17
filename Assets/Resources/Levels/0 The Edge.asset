@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45fec1abf8123e9488f4f0111f4dec86, type: 3}
+  m_Name: 0 The Edge
+  m_EditorClassIdentifier: 
+  location: The Edge
+  useSceneMarkers: 1
+  entry: {x: -28, y: -23}
+  animals:
+  - {x: -16, y: -6}
+  - {x: -7, y: 7}
+  - {x: 15, y: 21}
+  - {x: 1, y: 11}
+  - {x: 24, y: 7}
+  - {x: 10, y: 24}
+  - {x: 30, y: -2}
+  caretakers:
+  - {x: -11, y: -2}
+  - {x: 18, y: 10}
+  - {x: 6, y: 3}
+  - {x: -8, y: 13}
+  - {x: 10, y: 21}
+  startYawDegrees: 35.523384
+  windDegrees: 20.053522
+  detectionScale: 1
+  sunAltitude: 49
+  weather: {fileID: 8300000, guid: f2e63428ec7cf6a46881457e3c5d65ce, type: 3}

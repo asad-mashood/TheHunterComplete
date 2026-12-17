@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45fec1abf8123e9488f4f0111f4dec86, type: 3}
+  m_Name: 1 Mist River
+  m_EditorClassIdentifier: 
+  location: Mist River
+  useSceneMarkers: 0
+  entry: {x: -39, y: -25}
+  animals:
+  - {x: -38, y: -7}
+  - {x: -32, y: 12}
+  - {x: -21, y: 25}
+  - {x: -16, y: 6}
+  - {x: -36, y: 27}
+  - {x: -10.531401, y: -2.7398777}
+  - {x: -25.71581, y: -11.444714}
+  caretakers:
+  - {x: -31, y: -6}
+  - {x: -27, y: 1}
+  - {x: -23, y: 8}
+  - {x: -19, y: 15}
+  - {x: -15, y: 22}
+  startYawDegrees: 8.594367
+  windDegrees: 123.18592
+  detectionScale: 0.85
+  sunAltitude: 49
+  weather: {fileID: 8300000, guid: fc05af15a330a93479edee9ef519e9f9, type: 3}

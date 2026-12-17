@@ -1,0 +1,33 @@
+THE HUNTER  /  KALA WILDLANDS
+
+Quaternius, Ultimate Animated Animals, CC0
+https://quaternius.com/packs/ultimateanimatedanimals.html
+Deer.gltf from https://github.com/benjaminpjones/catch-the-animal/tree/main/models/glTF
+The walking, galloping, grazing and death clips were sampled into Stag.bytes.
+
+Kenney, Impact Sounds, CC0
+https://kenney.nl/assets/impact-sounds
+Mirror https://github.com/Boyquotes/kenney-impact-sounds-for-godot
+fx0, fx1 and fx2 correspond to footstep_grass_000, footstep_grass_001 and impact_wood_light_000.
+
+Bebas Neue by Dharma Type from Google Fonts, SIL Open Font License 1.1
+https://github.com/google/fonts/tree/main/ofl/bebasneue
+The license text is in Resources/OFL.txt.
+
+The map, hunter, caretakers, boars, vegetation, huts, controller, steering, interface, music, ambience, calls and remaining effects were created for this project. The calls and ambience are synthesized.
+
+The white lion is an original low-poly interpretation of the supplied image. The two interface screenshots informed the screen layout. Weather, reward and action cues use original synthesized audio.
+
+Lion by Polyfork https://polyfork.dev/asset/lion-base (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Head and mane extracted, scaled and recolored for Sheru Bhai. Mira and valley wardens are original procedural designs.
+
+Polyfork meshes, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ - converted to vertex colors and animated in game. Cow also reshaped and recolored for buffalo.
+https://polyfork.dev/asset/rabbit-base
+https://polyfork.dev/asset/goat-base
+https://polyfork.dev/asset/cow-base
+https://polyfork.dev/asset/wolf-base
+
+4K diffuse textures from Poly Haven (CC0)
+https://polyhaven.com/a/forest_ground_04
+https://polyhaven.com/a/grass_path_2
+https://polyhaven.com/a/bark_brown_01
+SheruVictory - original synthesized line using Windows speech synthesis and custom pitch, timing and echo.

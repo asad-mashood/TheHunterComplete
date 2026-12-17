@@ -1,0 +1,155 @@
+THE HUNTER    /    KALA VALLEY
+Unity 6000.0.85f2 - Windows x64 - Single player
+
+FIRST HUNT
+Open Assets/Scenes/Jungle.unity. Press Play in Unity, or launch the Windows game.
+Select a character on Home or use C. Level Select picks a location. Play opens
+difficulty selection. The objective is to meet the quota before health reaches zero.
+Return to the menu, retry or continue to the next location from the results.
+
+CONTROLS
+WASD or arrows move. Mouse looks around. Q and R turn. Shift sprints.
+Ctrl crouches. Space jumps. T calls. Tab opens a field map that freezes play.
+1 selects the bow and 2 selects the knife. Right mouse steadies the view.
+Left click or F triggers the selected game action. E recovers a nearby trophy.
+Escape pauses or goes back. C in pause cycles the character. M toggles sound.
+Change map in pause asks before restarting. Coins and previous records survive.
+Settings includes sound, volume, look speed, map hints and camera shake.
+
+THREE LOCATIONS, ONE CONTINUOUS VALLEY
+The Edge begins by the sunny woodland path. Mist River begins on the western
+riverbank with rain and lower wildlife detection. Ember Camp starts by the
+eastern village at dusk. They share terrain, with distinct entry positions,
+roaming populations, light, wind and weather. Choose any location at any time.
+
+RULES AND FEEDBACK
+Easy has three animals and three caretakers. Their warning lasts 1.05 seconds
+and a hit costs 5 HP within 3 m. Medium has five animals and four caretakers
+with 10 damage within 5 m. Hard has seven animals and five caretakers with
+20 damage within 8 m. On Medium and Hard the warning lasts 0.75 seconds.
+A 1.55-second recovery interval prevents immediate stacked hits. The request for
+attacks on Easy supersedes the original proposal. Only the player hunts wildlife.
+
+Tracks fade after 20 seconds. Leaves show the wind. The map shows a cyan
+wind trail, recent tracks, camp, unclaimed trophies and, with hints enabled,
+nearby animals, sight arcs and caretakers. Nearby calls are directional.
+Running drains stamina. Stillness restores it and builds focus. The game uses
+assisted horizontal targeting. The crosshair identifies the eligible target.
+A distant action requires focus. There are 12 arrows per round. A miss costs
+resources and nearby animals scatter. Repeated disturbances increase pressure.
+A call can attract a curious animal or a caretaker. The cooldown is 12 seconds.
+
+Each deer grants 100 coins and each boar 150. A hunt restores up to 5 health.
+A pristine rating adds 50 coins and 75 points. Precision, alert state, range
+and action choice contribute to the result. A trophy adds 25 coins, 50 points
+and one arrow up to the starting limit. The last trophy is recovered automatically.
+Defeating a caretaker gives no animal reward. Spend 300 coins once in Trophy Log
+to keep tracks visible for 40 seconds. Characters have equal movement and health.
+
+EDITOR GUIDE
+The hierarchy groups the valley, three playable hunters, wildlife, caretakers,
+camera controller and sun. Select an object in the hierarchy to inspect it.
+Move a tree, rock, village hut or fallen log to move its registered obstacle.
+The map uses planar collision radii, not exact per-triangle colliders.
+Actors are editable prefab instances with runtime procedural poses.
+The Edge uses the authored start markers. The other two locations load their
+position arrays from Assets/Resources/Levels. Keep seven wildlife and five
+caretaker entries. Edit Assets/Settings/Hunt Rules for damage, range and coins.
+The Hunter menu opens the scene or builds a Windows player into Build.
+The folder Tests contains an independent .NET 8 harness. Run dotnet run in Tests.
+See Tests/Results.txt for the limits of the automated evidence.
+
+DESIGN REVIEW
+Learnability - Controls lists all actions. Opening tips explain focus and trophies.
+Efficiency - Direct shortcuts, a compact HUD and one-click retry shorten downtime.
+Visibility - Stamina, focus, suspicion, pressure and warning areas show changing risk.
+Control - Eight playable characters, adjustable hints and pause let players set the pace.
+Error recovery - Confirmation protects map changes and quitting. A second game
+action remains available when arrows run out. The field map freezes danger.
+Progression - Per-location records, coins, collectible trophies and longer-lasting
+tracks reward return visits. Saves use local PlayerPrefs and do not roam.
+Human evaluation still needed - Ask three first-time players to select a hunter,
+locate tracks, recover a trophy and replay without assistance. Record task success,
+time, errors and comfort. No human usability study is claimed.
+
+FIELD UPDATE
+Hold Shift to sprint. Watch stamina and nearby wildlife protectors.
+The right-hand map stays visible during play. Tab opens the full map.
+Press P or Esc to pause, or hold Alt and click Pause. B opens the inventory.
+1 Bow / 2 Knife / 3 Sunflare (350 coins) / 4 Frostwing (700 coins).
+Both fictional pulse guns cost stamina to activate. Unlock once and re-equip free.
+Five reserve arrows cost 60 coins. Maximum combined capacity is 24.
+
+Hunters preview - drag or use left/right arrows to rotate, scroll to zoom, F resets. Hold V and move the mouse during a hunt to look around your hunter.
+Open Inventory with I or B from the title screen before choosing Play.
+The first visit grants 350 coins once per local profile. Points measure score.
+Buy Sheru Bhai for 250 or Mira for 500 in Hunters.
+Maps offers Mist River for 300 and Ember Camp for 600 coins.
+Click any listing to preview. Only the separate Buy button opens the price confirmation.
+Unlocks and the selected pulse gun carry across hunts on this computer.
+
+Character update
+Mira occupies the former Night Scout slot and keeps its unlock. Valley wardens use three uniform styles. These are custom game meshes, not downloaded Sketchfab files.
+
+
+VALLEY CREW
+Start at level 1. Each victory adds one level. Select the hunter name on Home
+or press C, then open Crew I, Crew II or Crew III. Buy once for both roles.
+Level 2   Rino     Rhino      750 coins
+Level 3   Koba     Gorilla   1000 coins
+Level 4   Sherni   Lioness   1250 coins
+Level 5   Sampwa   Cobra     1500 coins
+Level 6   Ash      Wolf      1750 coins
+Buying unlocks both roles. Select Play as to change hunter. Preview with
+Guard and click Assign guard to take an owned ally along. A nearby bodyguard blocks
+one hit every 15 seconds. Remove dismisses them.
+Inventory has a second page with Orchid (5, 950 coins) and Aurora (6, 1350).
+Field journal has Badges, Story and Records. Select completed badges at
+50, 100, 200, 300, 500 and 1000 wildlife kills for a one-time reward of
+two coins per milestone kill. Earlier saves use collected trophies as a
+lower bound for older kills. Wins and chapter completion count from this release.
+Win a hunt in each habitat to reconnect the three camps after the flood.
+Wildlife includes deer, boar, rabbit, goat, cow, buffalo and wolf. The mix depends
+on location and difficulty. New meshes and reference poses are in Models and
+Prefabs. Runtime animation and bodyguard behaviour are generated in Scripts.
+
+AFTER THE FLOOD
+Choose Start Story on the title screen. Move with WASD or the arrow keys and
+press E inside each gold ring. Answer the radio, pack medicine and leave the
+lodge. Follow the marker at The Edge, gather supplies, rescue Mira at Mist
+River, provision the boat, light the Ember Camp beacon and feed the caravan.
+Report home on the radio to complete the story. The first finish pays 1,000
+coins. Progress saves at objectives. Story travel also unlocks regions.
+Use Continue Story to resume. Replay Story starts over after the finale.
+The new missions use a furnished lodge and the existing three habitats.
+
+ADVANCED HUNTS
+Play opens Easy, Medium, Hard, Expert (9) and Master (11). Endless keeps
+replacing wildlife. Each wildlife kill raises enemy damage, chase speed and
+alert range. A defeat ends the run. Best kill count persists locally. Each
+ten kills in a run earns one crew level. The HUD shows current tier and kills.
+New playable allies - Nara the fox (level 7), Bram the bear (8), Tala the
+tiger (9), Pip the hare (10). Use Crew roster and Allies II or Allies III.
+
+THE PROVISIONS TRAIL    /    STORY UPDATE
+Press E at a gold marker to speak or trade. Move away to leave the conversation.
+The 15 objectives are radio, medicine, door, Kael, first hunt, Bram delivery,
+payment, boots, Mira, river hunt, Nara delivery, beacon, caravan hunt,
+Kael delivery and the final call home.
+Meeting Kael unlocks him as a playable hunter or companion. Use Crew roster
+and select Kael. Three meat packs earn 450 coins from Bram. Of those, 200
+are reserved for trail boots, permanently reducing sprint drain by one third.
+Nara offers 500 for five packs. Kael offers 700 for seven. G funds aid and E keeps the fee. The first campaign
+completion also pays 1,000. Replay retains purchased boots and unlocked crew.
+Older checkpoints resume at their nearest matching story objective.
+Settings offers 720p, 1080p and 4K for Windows. Existing display preferences may override it.
+
+
+PURCHASE REVIEW
+Only Yes spends coins. No or Escape cancels. The prompt shows the cost
+and your remaining balance. If funds are insufficient, Yes is unavailable.
+For story boots press E to preview. Hold Alt and click Buy, then Yes or No.
+Sheru Bhai celebrates completed levels, each 10-kill endless milestone and
+the story finale. The synthesized voice respects the game's volume and mute.
+
+

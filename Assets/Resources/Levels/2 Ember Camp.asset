@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45fec1abf8123e9488f4f0111f4dec86, type: 3}
+  m_Name: 2 Ember Camp
+  m_EditorClassIdentifier: 
+  location: Ember Camp
+  useSceneMarkers: 0
+  entry: {x: 38, y: -26}
+  animals:
+  - {x: 22, y: -15}
+  - {x: 12.357332, y: 9.545592}
+  - {x: 27, y: 4}
+  - {x: 9, y: -10}
+  - {x: 34, y: 21}
+  - {x: 12, y: 18}
+  - {x: -5, y: 8}
+  caretakers:
+  - {x: 24.402546, y: -12.4213505}
+  - {x: 22, y: -6}
+  - {x: 20.28419, y: 0.5552878}
+  - {x: 16, y: 6}
+  - {x: 13, y: 12}
+  startYawDegrees: -54.430992
+  windDegrees: 226.31831
+  detectionScale: 1
+  sunAltitude: 25
+  weather: {fileID: 8300000, guid: f2e63428ec7cf6a46881457e3c5d65ce, type: 3}

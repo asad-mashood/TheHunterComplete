@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce9b034a1bd3f4d48bfa08d1b0b9bc3a, type: 3}
+  m_Name: Hunt Rules
+  m_EditorClassIdentifier: 
+  damage: 050000000a00000014000000
+  attackRange:
+  - 3
+  - 5
+  - 8
+  deer: 100
+  boar: 150

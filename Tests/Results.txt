@@ -1,0 +1,26 @@
+The Hunter | .NET 8 simulation tests | 40 steps per second
+C# game rules, menu logic, geometry and camera. No Unity rendering, audio playback or physical input devices.
+  route 1 Won (3/3)
+The Edge       Easy     Won      3/3 animals     100 HP     9.8 simulated seconds
+  route 1 Won (3/3)
+Mist River     Easy     Won      3/3 animals     100 HP     11.2 simulated seconds
+  route 1 Won (3/3)
+Ember Camp     Easy     Won      3/3 animals     100 HP     10.4 simulated seconds
+  route 1 Won (5/5)
+The Edge       Medium   Won      5/5 animals     100 HP     13.1 simulated seconds
+  route 1 Won (5/5)
+Mist River     Medium   Won      5/5 animals     90 HP     17.3 simulated seconds
+  route 1 Won (5/5)
+Ember Camp     Medium   Won      5/5 animals     95 HP     37.7 simulated seconds
+  route 1 Won (7/7)
+The Edge       Hard     Won      7/7 animals     55 HP     31.2 simulated seconds
+  route 1 Fallen (6/7)
+  route 2 Won (7/7)
+Mist River     Hard     Won      7/7 animals     55 HP     28.1 simulated seconds
+  route 1 Fallen (6/7)
+  route 2 Won (7/7)
+Ember Camp     Hard     Won      7/7 animals     100 HP     25.3 simulated seconds
+The Edge       177090 terrain triangles, 18842 dynamic triangles at sample 20
+Mist River     177090 terrain triangles, 35148 dynamic triangles at sample 20
+Ember Camp     177090 terrain triangles, 39178 dynamic triangles at sample 20
+684/684 checks passed

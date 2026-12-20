@@ -486,7 +486,7 @@ public class Cast:Shape {
    for(int i=0;i<64;i++){V u=Forward(i*PI/32),v=Forward((i+1)*PI/32);Tri(u*r+Y(.04f),u*(r-.18f)+Y(.04f),v*r+Y(.04f),0xff422a,false);}
    Gem(Y(2.35f),.115f,.31f,.115f,0xff3014);Gem(Y(1.98f),.07f,.07f,.07f,0xff3014);
   }
-  int start=pts.Count;float stride=Sin(a.cycle)*(a.speed>0?.35f:0);
+  int start=pts.Count;float stride=Sin(a.cycle)*(a.type==0?.35f*a.gait:a.speed>0?.35f:0);
   int role=a.avatar>=0?a.avatar:g.skin;
   bool kael=a.type==0&&role==12,npc=a.type==3,lion=a.type==0&&role==1,scout=a.type==0&&(role==2||kael),crew=a.type==0&&role>=3&&role<12;
   if(a.type==0&&a.avatar<0){origin+=Y(g.lift);if(g.lift>.12f)stride=.43f;}
@@ -716,10 +716,10 @@ public class Cast:Shape {
     Tube(new V(-.29f,1.35f,-.34f),new V(.29f,1.35f,-.34f),.12f,.12f,0xe1ac58);
    }
    bool arc=!npc&&g.bow;
-   float flex=arc&&g.aiming?.65f+.35f*g.steady:0;
+   float flex=arc?g.hero.aimBlend:0;
    int accent=lion?0xffe48a:scout?0x60faff:0xff7734;
    for(int i=-1;i<=1;i+=2){
-    float side=npc?0:g.hero.dir.X, along=npc?1:g.hero.dir.Z;
+    float side=npc?0:g.hero.sdir.X, along=npc?1:g.hero.sdir.Z;
     V hip=new V(i*.15f,.86f,0),foot=new V(i*.16f+stride*side*i*.38f,.12f+Max(0,stride*i*.58f),stride*i*along),knee=(hip+foot)*.5f+P(0,.12f);
     Tube(hip,knee,.15f,.13f,lion?0xe9e0cd:0x343831);Tube(knee,foot,.135f,.1f,lion?0xd8cdb8:boot);Gem(foot+P(0,.07f),.14f,.13f,.24f,boot);
     float swing=npc?Max(0,1-Abs(a.cool-(g.mode==0?2.2f:1.55f))*5):Max(0,Sin((.53f-a.cool)*8))*(a.cool>.12f?1:0);

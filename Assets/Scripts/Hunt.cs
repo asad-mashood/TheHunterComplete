@@ -11,6 +11,9 @@ public class Track {
 public class Actor {
  public bool claimed;public float fear,track,curious,pulse;public V refuge;
  public V p,home,dir;
+ // Smoothed values so walking, stopping and aiming ease in and out instead of snapping.
+ public V sdir;
+ public float gait,aimBlend;
  public int species,avatar=-1;
  public string Label=>type==3?"Warden":species>0?new[]{"","Rabbit","Goat","Cow","Buffalo","Wolf"}[species]:type==1?"Deer":"Boar";
  public int type,hp=1;
@@ -372,6 +375,7 @@ public class Hunt {
    escort.speed=Min(8,len*4);
    if(len>6)escort.p=Safe(aim);
    else if(len>.05f)escort.p=Move(escort.p,delta*(Min(escort.speed*dt,len)/len),0);
+   escort.gait+=(Limit(escort.speed/4f,0,1.35f)-escort.gait)*Min(1,dt*9);
    escort.cycle+=dt*escort.speed*2;escort.yaw=len>.65f?Atan2(delta.X,delta.Z):yaw;
   }
   hero.cool-=dt;hero.yaw=yaw;
@@ -394,6 +398,10 @@ public class Hunt {
   if(jump&&lift==0)vy=7.6f;
   vy-=18*dt;lift=Max(0,lift+vy*dt);if(lift==0)vy=0;
   hero.dir=P(x,z);hero.speed=d.Length()*pace;
+  float ease=Min(1,dt*(moving?9:7));
+  hero.sdir+=(hero.dir-hero.sdir)*ease;
+  hero.gait+=(Limit(hero.speed/4f,0,1.35f)-hero.gait)*ease;
+  hero.aimBlend+=((aiming?.65f+.35f*steady:0)-hero.aimBlend)*Min(1,dt*12);
   if(Cabin){
    var pos=hero.p+d*pace*dt;
    float mx=pos.Z<1.25f?4.09f:4.66f;

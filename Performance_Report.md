@@ -101,6 +101,28 @@ It now follows the monitor's refresh rate with vsync on.
 
 ---
 
+## What each level costs the game
+
+The test harness reports how many triangles are rebuilt every frame (animals, guards, leaves, rain and effects). The ground is built once, so this is the part that affects smoothness.
+
+| Map | Rebuilt per frame | Terrain (built once) |
+|---|---|---|
+| The Edge | 18,842 | 177,090 |
+| Mist River | 35,148 | 177,090 |
+| Ember Camp | 39,178 | 177,090 |
+
+Ember Camp redraws about twice as much each frame as The Edge, so per-frame savings matter most there and on Mist River.
+
+Simulated results from the same harness (time to win in seconds, health left). They are identical before and after my changes, which is the evidence that balance was not touched:
+
+| Map | Easy | Medium | Hard |
+|---|---|---|---|
+| The Edge | 9.8 s, 100 HP | 13.1 s, 100 HP | 31.2 s, 55 HP |
+| Mist River | 11.2 s, 100 HP | 17.3 s, 90 HP | 28.1 s, 55 HP (won on the 2nd route) |
+| Ember Camp | 10.4 s, 100 HP | 37.7 s, 95 HP | 25.3 s, 100 HP (won on the 2nd route) |
+
+---
+
 ## Animation and camera smoothing (v1.3.0)
 
 Characters and animals are animated by formulas, not authored clips, and most values flipped instantly: legs went from still to full swing the moment something started moving, bodies turned in a single frame, and the aim and crouch poses popped. The fix is the same idea everywhere: move toward the target value a little each frame (easing) instead of jumping.

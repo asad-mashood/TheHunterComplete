@@ -1,8 +1,42 @@
+<div align="center">
+
 # The Hunter: After the Flood
 
-A stealth hunting game made in Unity. A flood has cut off three camps in Kala Valley, and you are the one who can get food and medicine to them. Hunt carefully, because the animals smell you on the wind and the valley guards are watching.
+**A stealth hunting game in a low-poly valley, with a story that ends four different ways.**
 
-You can play it as a free hunt on any of three maps, or follow the story, which has four different endings depending on what you do with your pay.
+![Unity](https://img.shields.io/badge/Unity-6000.0.85f2-222?logo=unity&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-Windows-0078d4)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Language](https://img.shields.io/badge/code-C%23-9b4f96)
+
+[**Download for Windows**](https://github.com/asad-mashood/TheHunterComplete/releases/latest) · [Run from source](#run-it-yourself) · [Performance notes](Performance_Report.md)
+
+<img src="docs/screenshot-menu.png" alt="The Hunter main menu with a deer grazing in the forest" width="860">
+
+</div>
+
+---
+
+## About
+
+A flood has cut off three camps in Kala Valley, and you are the one who can get food and medicine to them. Hunt carefully, because the animals smell you on the wind and the valley guards are watching.
+
+You can play a free hunt on any of three maps, or follow the story, which has four different endings depending on what you do with your pay.
+
+| | |
+|---|---|
+| **3** maps | The Edge, Mist River, Ember Camp |
+| **6** difficulty modes | Easy up to Master, plus Endless |
+| **15** story steps | Four endings |
+| **13** playable characters | Unlock them as you win |
+
+## Play it now
+
+1. Open the [latest release](https://github.com/asad-mashood/TheHunterComplete/releases/latest).
+2. Download `TheHunter_Windows.zip` and unzip it anywhere.
+3. Run `TheHunter.exe`.
+
+No Unity needed. If your laptop struggles, pick **Laptop** under Settings → Graphics.
 
 ---
 
@@ -136,6 +170,25 @@ See [`CloudLauncher/README.md`](CloudLauncher/README.md).
 
 ---
 
-## Credits
+### Repo layout
 
-Asset sources and licences are listed in [`Credits.txt`](Credits.txt).
+```
+Assets/
+  Scripts/        game code
+  Editor/         build menu (Hunter > Build Windows)
+  Scenes/         Jungle.unity, the only scene
+  Resources/      textures, audio, level data
+  Models/ Prefabs/ Materials/ Settings/
+  Documentation/  field guide and asset index
+CloudLauncher/    Windows cloud-save helper
+Tests/            .NET 8 rules tests
+docs/             screenshots
+```
+
+To make a Windows build yourself, open the project and use **Hunter → Build Windows**. It writes to `Build/`.
+
+---
+
+## License and credits
+
+The code and original assets are under the [MIT license](LICENSE). Third-party models, sounds, fonts and textures keep their own licenses, listed in [`Credits.txt`](Credits.txt).

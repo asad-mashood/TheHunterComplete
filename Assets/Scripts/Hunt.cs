@@ -13,7 +13,8 @@ public class Actor {
  public V p,home,dir;
  // Smoothed values so walking, stopping and aiming ease in and out instead of snapping.
  public V sdir;
- public float gait,aimBlend;
+ public float gait,aimBlend,crouchBlend,ryaw; // ryaw: smoothed yaw used only for drawing
+ public bool yawInit;
  public int species,avatar=-1;
  public string Label=>type==3?"Warden":species>0?new[]{"","Rabbit","Goat","Cow","Buffalo","Wolf"}[species]:type==1?"Deer":"Boar";
  public int type,hp=1;
@@ -402,6 +403,7 @@ public class Hunt {
   hero.sdir+=(hero.dir-hero.sdir)*ease;
   hero.gait+=(Limit(hero.speed/4f,0,1.35f)-hero.gait)*ease;
   hero.aimBlend+=((aiming?.65f+.35f*steady:0)-hero.aimBlend)*Min(1,dt*12);
+  hero.crouchBlend+=((crouch&&lift<.05f?1:0)-hero.crouchBlend)*Min(1,dt*10);
   if(Cabin){
    var pos=hero.p+d*pace*dt;
    float mx=pos.Z<1.25f?4.09f:4.66f;
@@ -416,6 +418,10 @@ public class Hunt {
   foreach(var a in actors){
    if(a.hp<=0){a.dead+=dt;continue;}
    var to=hero.p-a.p;float dist=to.Length();bool guard=a.type==3;
+   // Visual-only smoothing: stride eases with speed, drawn heading turns instead of snapping.
+   a.gait+=(Limit(a.speed/(guard?1.65f:1.18f),0,1.5f)-a.gait)*Min(1,dt*8);
+   if(!a.yawInit){a.ryaw=a.yaw;a.yawInit=true;}
+   a.ryaw+=Limit(Atan2(Sin(a.yaw-a.ryaw),Cos(a.yaw-a.ryaw)),-dt*9,dt*9);
    a.curious=Max(0,a.curious-dt);a.fear=Max(0,a.fear-dt);
    float range=guard?(Endless?9+Heat*8:mode==0?9:Range+7):13;
    bool sight=V.Dot(to,Forward(a.yaw))>.34f*dist&&dist<range&&!Blocked(a.p,hero.p);

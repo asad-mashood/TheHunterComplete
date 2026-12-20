@@ -1,7 +1,11 @@
 # Changelog
 
-## v1.2.1
-- Smoother player animation: legs ease in and out when starting and stopping, stride length follows walk, run and crouch speed, and the bow arm raises and lowers smoothly when aiming.
+## v1.3.0
+- Smoother animation everywhere: the player's walk, run and stop, aiming with the bow and crouching all ease in and out instead of snapping.
+- Animals and guards get the same easing, and their drawn heading turns smoothly.
+- Camera eases back out after passing an obstacle instead of popping.
+- Rules tests still pass 684 of 684 with identical results, so gameplay is unchanged.
+- Windows build (`TheHunter_Windows.zip`) rebuilt with all of the above.
 
 ## v1.2.0
 - First packaged Windows build (`TheHunter_Windows.zip`).

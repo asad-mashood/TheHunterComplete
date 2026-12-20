@@ -143,8 +143,12 @@ public abstract class Interface {
    float t=V.Dot(v,-Forward(view));
    if(t>0&&t<6&&(v+Forward(view)*t).Length()<o.radius+.35f)d=Min(d,Max(1.05f,(t-o.radius-.32f)/Cos(g.pitch)));
   }
-  eye=look+back*d;
+  // Camera pulls in at once when something blocks the view, but eases back out so it doesn't pop.
+  float dt=Min(.1f,Max(0,clock-lastClock));lastClock=clock;
+  if(d<camDist||camDist<=0)camDist=d;else camDist+=(d-camDist)*(1-Exp(-6*dt));
+  eye=look+back*camDist;
  }
+ float camDist,lastClock;
 
  string Clock=>((int)g.time/60).ToString("00")+":"+((int)g.time%60).ToString("00");
  bool Inside(float x,float y,float w,float h)=>mx>=x&&mx<x+w&&my>=y&&my<y+h;

@@ -129,13 +129,15 @@ public class HunterGame : MonoBehaviour {
    mr.SetPropertyBlock(characterLight);
   }
   var p=a.p;float yaw=a.yaw;
+  float shownYaw=a.type==0||!a.yawInit?yaw:a.ryaw; // smoothed heading for animals and guards
   filter.transform.position=preview?new Vector3(-17.65f,0,-7.62f):Vec(p);
-  filter.transform.rotation=Quaternion.Euler(0,preview?240+ui.spin:yaw*Mathf.Rad2Deg,0);
+  filter.transform.rotation=Quaternion.Euler(0,preview?240+ui.spin:shownYaw*Mathf.Rad2Deg,0);
   a.p=V.Zero;a.yaw=0;cast.Clear();cast.Draw(ui.g,a);a.p=p;a.yaw=yaw;
   if(filter.sharedMesh!=live[index])filter.sharedMesh=live[index];
   Upload(live[index],cast);
  }
  MeshFilter partnerMesh;
+ Actor menuDeer; // created once, the old code allocated a new one every frame on the title screen
  void AnimateWorld(){
   var g=ui.g;bool roster=g.page==Page.Heroes;
   int selected=g.skin;int oldAvatar=g.hero.avatar;
@@ -144,7 +146,7 @@ public class HunterGame : MonoBehaviour {
   try{for(int i=0;i<3;i++)Pose(hunters[i],i,g.page!=Page.Finale&&!g.Talking&&(roster||!ui.Main)&&(g.skin>=3?0:g.skin)==i?g.hero:null,roster);}finally{g.skin=selected;g.hero.avatar=oldAvatar;}
   Pose(partnerMesh,15,!ui.Main&&!g.Talking&&!g.Cabin&&g.partner>=3&&g.partner!=g.skin?g.escort:null);
   for(int i=0;i<7;i++){
-   if(ui.Main&&i==0&&!roster){var display=new Actor(1,Hunt.P(-16,-6)){yaw=2.7f};Pose(animals[0],3,display);}
+   if(ui.Main&&i==0&&!roster){menuDeer??=new Actor(1,Hunt.P(-16,-6)){yaw=2.7f};Pose(animals[0],3,menuDeer);}
    else Pose(animals[i],3+i,!ui.Main&&i<g.Goal?g.actors[i]:null);
   }
   for(int i=0;i<5;i++)Pose(guards[i],10+i,!ui.Main&&i<g.Guards?g.actors[i+g.Goal]:null);

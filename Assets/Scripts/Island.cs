@@ -486,7 +486,7 @@ public class Cast:Shape {
    for(int i=0;i<64;i++){V u=Forward(i*PI/32),v=Forward((i+1)*PI/32);Tri(u*r+Y(.04f),u*(r-.18f)+Y(.04f),v*r+Y(.04f),0xff422a,false);}
    Gem(Y(2.35f),.115f,.31f,.115f,0xff3014);Gem(Y(1.98f),.07f,.07f,.07f,0xff3014);
   }
-  int start=pts.Count;float stride=Sin(a.cycle)*(a.type==0?.35f*a.gait:a.speed>0?.35f:0);
+  int start=pts.Count;float stride=Sin(a.cycle)*.35f*a.gait;
   int role=a.avatar>=0?a.avatar:g.skin;
   bool kael=a.type==0&&role==12,npc=a.type==3,lion=a.type==0&&role==1,scout=a.type==0&&(role==2||kael),crew=a.type==0&&role>=3&&role<12;
   if(a.type==0&&a.avatar<0){origin+=Y(g.lift);if(g.lift>.12f)stride=.43f;}
@@ -769,11 +769,12 @@ public class Cast:Shape {
     pts[i]=origin+new V(local.X*scale,local.Y+.115f*Limit(local.Y/.84f,0,1),local.Z*scale);
    }
   }
-  if(a.type==0&&a.hp>0&&g.crouch&&g.lift<.05f){
+  float cb=a.type==0&&g.page!=Page.Finale?g.hero.crouchBlend:0;
+  if(a.type==0&&a.hp>0&&cb>.001f){
    for(int i=start;i<pts.Count;i++){
     var p=pts[i]-origin;
     float bend=Limit((p.Y-.16f)/.68f,0,1);
-    pts[i]=origin+p-Y(.31f*bend)+Forward(angle)*(.12f*Max(0,p.Y-.9f)+.14f*Sin(PI*bend));
+    pts[i]=origin+p-Y(.31f*bend*cb)+Forward(angle)*((.12f*Max(0,p.Y-.9f)+.14f*Sin(PI*bend))*cb);
    }
   }
   if(a.hp<=0){

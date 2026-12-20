@@ -101,6 +101,38 @@ It now follows the monitor's refresh rate with vsync on.
 
 ---
 
+## Animation and camera smoothing (v1.3.0)
+
+Characters and animals are animated by formulas, not authored clips, and most values flipped instantly: legs went from still to full swing the moment something started moving, bodies turned in a single frame, and the aim and crouch poses popped. The fix is the same idea everywhere: move toward the target value a little each frame (easing) instead of jumping.
+
+```mermaid
+flowchart LR
+    subgraph Before
+        a1[Key pressed] --> b1[Legs at full swing<br/>this frame]
+    end
+    subgraph After
+        a2[Key pressed] --> b2[Gait rises smoothly<br/>over about 0.3 s] --> c2[Full swing]
+    end
+```
+
+| What | Before | Now |
+|---|---|---|
+| Player walk, run, stop | Stride jumped on and off | Eases in and out, and stride length follows speed |
+| Aim with the bow | Arm snapped up on right-click | Raises and lowers smoothly |
+| Crouch | Body bent in one frame | Bends and stands gradually |
+| Animals and guards | Stride on/off, heading snapped when they turned | Same easing, plus a turn rate limit on the drawn heading |
+| Camera near trees | Pulled in and out with a pop | Pulls in instantly (so it never clips) but eases back out |
+| Title screen | Allocated a new deer every frame | Reuses one |
+
+The smoothed heading is visual only. The real heading that the AI uses for sight and movement is untouched, so animals notice you exactly as before.
+
+### How I checked it
+- The project compiles in Unity 6000.0.85f2 with no errors, and the built exe starts and draws the menu.
+- The rules test suite passes 684 of 684, with the same HP and timings as the original `Tests/Results.txt`. That is evidence the gameplay is unchanged.
+- I have not watched the motion myself, so how it *feels* still needs a human playtest.
+
+---
+
 ## What did *not* change
 
 - Damage, ranges, rewards, difficulty modes

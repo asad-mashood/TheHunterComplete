@@ -21,13 +21,13 @@
 
 A flood has cut off three camps in Kala Valley, and you are the one who can get food and medicine to them. Hunt carefully, because the animals smell you on the wind and the valley guards are watching.
 
-You can play a free hunt on any of three maps, or follow the story, which has four different endings depending on what you do with your pay.
+You can play a free hunt on any of three maps, or follow one of two stories. **After the Flood** has four different endings depending on what you do with your pay. **One Night Out** starts at COMSATS University, Wah Campus, after the last class of the semester and ends back there the next morning.
 
 | | |
 |---|---|
-| **3** maps | The Edge, Mist River, Ember Camp |
+| **3** maps + campus | The Edge, Mist River, Ember Camp, and COMSATS Wah |
 | **6** difficulty modes | Easy up to Master, plus Endless |
-| **15** story steps | Four endings |
+| **2** stories | After the Flood (15 steps, four endings) and One Night Out (12 steps) |
 | **13** playable characters | Unlock them as you win |
 
 ## Play it now
@@ -54,6 +54,35 @@ flowchart LR
 ```
 
 Two choices near the end decide which ending you get, so it is worth thinking about what the money is for.
+
+### Second story: One Night Out
+
+It's 5:40 PM at COMSATS Wah and the last class of the semester has just ended. Hamza wants to go on a shikar tonight. You get a teacher to come along, pile into Bilal's car and drive up into the hills. You hunt for the barbecue, handle a medical emergency, spend the night in tents and drive home at sunrise.
+
+```mermaid
+flowchart LR
+    A[Classroom<br/>Hamza's idea] --> B[Faculty room<br/>Sir Tariq joins]
+    B --> C[Campus at dusk<br/>Bilal's car]
+    C --> D[Drive out<br/>through the main gate]
+    D --> E[Jungle hunt<br/>3 animals, watch the wardens]
+    E --> F[Emergency<br/>Hamza hurt at the river,<br/>30 seconds to reach him]
+    F --> G[Barbecue<br/>with the teachers]
+    G --> H[Night watch<br/>drive off wild boars]
+    H --> I[Tent<br/>sleep]
+    I --> J[Sunrise drive<br/>back to Wah]
+    J --> K[Goodbyes on the steps<br/>the day ends]
+```
+
+| Who | Role on the night |
+|---|---|
+| **You** | Student, in a kameez and waistcoat |
+| **Hamza** | Came up with the plan. Twists his ankle on the river rocks. |
+| **Bilal** | Has the car, so he drives |
+| **Ayesha** | Classmate, keeps the first watch with Ma'am Sana |
+| **Sir Tariq** | Teacher, says yes to the trip and runs the grill |
+| **Ma'am Sana** | Teacher, carries the first-aid kit and patches Hamza up |
+
+The campus is built in code like the rest of the game: an academic block with lit windows, a red brick block with the COMSATS sign, the main gate, path lamps, a car park, a classroom and a faculty room. Night has its own sky with stars, a moon and firelight at camp.
 
 ---
 
@@ -154,7 +183,8 @@ Most of the world is built from code instead of imported models: trees, animals,
 | File | Job |
 |---|---|
 | `Hunt.cs` | Rules, animal AI, scoring, story progress |
-| `Island.cs` | Builds terrain, trees and characters |
+| `Island.cs` | Builds terrain, trees and characters, the car and the camp |
+| `Campus.cs` | Builds COMSATS Wah for One Night Out |
 | `Interface.cs` | Menus and HUD |
 | `HunterGame.cs` | Connects it all to Unity: input, camera, audio, saving |
 

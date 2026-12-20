@@ -20,7 +20,8 @@ Mist River     Hard     Won      7/7 animals     55 HP     28.1 simulated second
   route 1 Fallen (6/7)
   route 2 Won (7/7)
 Ember Camp     Hard     Won      7/7 animals     100 HP     25.3 simulated seconds
+One night out   12 stages   campus 42238 triangles, 93 solids
 The Edge       177090 terrain triangles, 18842 dynamic triangles at sample 20
 Mist River     177090 terrain triangles, 35148 dynamic triangles at sample 20
 Ember Camp     177090 terrain triangles, 39178 dynamic triangles at sample 20
-684/684 checks passed
+1054/1054 checks passed

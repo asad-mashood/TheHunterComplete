@@ -9,12 +9,21 @@ public class Shape {
  public List<V> pts=new List<V>();
  public List<int> colors=new List<int>();
  public V origin;public float angle;
- public static int Tint(int c,float t)=>((int)Min(255,(c>>16)*t)<<16)|((int)Min(255,((c>>8)&255)*t)<<8)|(int)Min(255,(c&255)*t);
+ // Triangles drawn while emit is on carry this flag; the shader shows them unlit (windows, lamps, fire).
+ public const int Glow=0x1000000;
+ public bool emit;
+ public static int Tint(int c,float t)=>((int)Min(255,((c>>16)&255)*t)<<16)|((int)Min(255,((c>>8)&255)*t)<<8)|(int)Min(255,(c&255)*t);
  public static V Rot(V p,float a)=>new V(p.X*Cos(a)+p.Z*Sin(a),p.Y,p.Z*Cos(a)-p.X*Sin(a));
  public V At(V p)=>origin+Rot(p,angle);
+ public void Timber(float x,float y,float z,float w,float h,float d,int c){
+  V o=new V(x-w/2,y-h/2,z-d/2),u=V.UnitX*w,v=Y(h),f=V.UnitZ*d;
+  void Face(V a,V b,V e){Tri(a,a+b,a+b+e,c);Tri(a,a+b+e,a+e,c);}
+  Face(o,u,v);Face(o+f,v,u);Face(o,v,f);Face(o+u,f,v);Face(o,f,u);Face(o+v,u,f);
+ }
  public void Tri(V a,V b,V c,int color,bool lit=true){
   a=At(a);b=At(b);c=At(c);
-  if(lit){
+  if(emit)color=(color&0xffffff)|Glow;
+  else if(lit){
    var n=V.Cross(c-a,b-a);float len=n.Length();
    if(len>.00001f)color=Tint(color,.68f+.43f*Abs(V.Dot(n/len,new V(-.46f,.82f,.34f))));
   }
@@ -336,11 +345,6 @@ public class Cast:Shape {
    }
   }
  }
- void Timber(float x,float y,float z,float w,float h,float d,int c){
-  V o=new V(x-w/2,y-h/2,z-d/2),u=V.UnitX*w,v=Y(h),f=V.UnitZ*d;
-  void Face(V a,V b,V e){Tri(a,a+b,a+b+e,c);Tri(a,a+b+e,a+e,c);}
-  Face(o,u,v);Face(o+f,v,u);Face(o,v,f);Face(o+u,f,v);Face(o,f,u);Face(o+v,u,f);
- }
  void Lodge(Hunt g){
   origin=Y(25);
   Timber(0,6.73f,-4.1f,38,3.39f,1.02f,0x482f24);
@@ -422,10 +426,14 @@ public class Cast:Shape {
   }
   origin=V.Zero;Beacon(g);
  }
- void Beacon(Hunt g){
+ void Marker(Hunt g){
   V p=g.mission;
   for(int i=0;i<24;i++)Tube(p+Forward(i*PI/12)*.76f+Y(.07f),p+Forward((i+1)*PI/12)*.76f+Y(.07f),.041f,.041f,0xffcd45,4);
   if(!g.Talking)Gem(p+Y(2.38f+.12f*Sin(g.time*3)),.24f,.38f,.24f,0xffcf42,5);
+ }
+ void Beacon(Hunt g){
+  V p=g.mission;
+  Marker(g);
   if(!g.Cabin){
    if(g.Market){
     origin=p;
@@ -457,13 +465,227 @@ public class Cast:Shape {
    }
   }
  }
+ // ---- One Night Out: students in shalwar kameez, the car, and the camp ----
+ // kameez, waistcoat (-1 none), shalwar, skin, hair, beard (-1 none), scarf (-1 none), glasses
+ static readonly int[][] Looks={
+  new[]{0xece3cf,0x262c3e,0xe9e0cc,0xc58a62,0x1b1716,0x1b1716,-1,0}, // you
+  new[]{0xb9cde0,0x55623a,0xd9d4c8,0xb9784f,0x201a18,-1,-1,0},       // Hamza
+  new[]{0xa7abb2,0x1d1e24,0xcfccc6,0xd29a72,0x15120f,0x15120f,-1,0}, // Bilal
+  new[]{0x8a2f45,-1,0xeee6d6,0xd9a27c,0x1a1414,-1,0xd9a441,0},       // Ayesha
+  new[]{0xf1efe9,0x5b3b25,0xf1efe9,0xc28663,0x9c9894,0xb8b4ae,-1,1}, // Sir Tariq
+  new[]{0x2f6f6c,-1,0xe8e2d4,0xcf9a74,0x1a1414,-1,0xf0eeea,1},       // Ma'am Sana
+ };
+ void Student(Hunt g,Actor a,int look,float stride){
+  var k=Looks[Math.Min(look,Looks.Length-1)];
+  int kameez=k[0],coat=k[1],shalwar=k[2],skin=k[3],hair=k[4],beard=k[5],scarf=k[6],shoe=0x4a2c1d;
+  bool hero=a.avatar<0,seated=!hero&&a.crouchBlend>.5f,bandage=!hero&&a.track>0,wave=!hero&&a.fear>0;
+  float s=seated?.42f:0,br=.006f*Sin(g.time*2.1f+a.home.X);
+  for(int i=-1;i<=1;i+=2){
+   V hip=new V(i*.1f,.92f-s,0),knee,foot;
+   if(seated){knee=new V(i*.13f,.52f,.42f);foot=new V(i*.13f,.06f,.5f);}
+   else{float q=stride*i;foot=new V(i*.12f,.07f+Max(0,q*.45f),q*.9f);knee=new V(i*.115f,.5f+Max(0,q*.22f),q*.42f+.07f);}
+   Tube(hip,knee,.1f,.085f,shalwar,7);Tube(knee,foot+Y(.05f),.085f,.062f,shalwar,7);
+   Oval(foot+new V(0,.02f,.07f),.066f,.046f,.135f,shoe,8);
+   if(bandage&&i==1)Tube(foot+Y(.05f),foot+Y(.22f),.078f,.076f,0xf6f3ec,8);
+  }
+  if(seated)Tube(new V(0,.6f,-.02f),new V(0,.55f,.36f),.24f,.2f,kameez,12);
+  else Tube(Y(.5f),Y(1.0f),.255f,.2f,kameez,12);
+  Tube(Y(.98f-s),Y(1.42f-s+br),.2f,.235f,kameez,12);
+  if(coat>=0){
+   Tube(Y(.9f-s),Y(1.43f-s+br),.218f,.247f,coat,12);
+   Tri(new V(-.085f,1.43f-s,.252f),new V(.085f,1.43f-s,.252f),new V(0,1.02f-s,.232f),kameez);
+   for(int j=0;j<3;j++)Gem(new V(.03f,1.32f-s-.1f*j,.236f),.013f,.013f,.01f,0xcbb48a,4);
+  }
+  Tube(Y(1.42f-s+br),Y(1.5f-s+br),.088f,.082f,kameez,10);
+  Tube(Y(1.44f-s),Y(1.57f-s),.06f,.056f,skin,8);
+  float h=1.7f-s+br;
+  Oval(new V(0,h,.01f),.112f,.136f,.122f,skin,14);
+  for(int q=-1;q<=1;q+=2){
+   Oval(new V(q*.11f,h,0),.024f,.04f,.03f,skin,6);
+   Oval(new V(q*.042f,h+.02f,.114f),.018f,.012f,.006f,0x231a16,6);
+   Tube(new V(q*.018f,h+.052f,.118f),new V(q*.07f,h+.058f,.105f),.007f,.005f,hair,4);
+   if(k[7]==1){
+    Oval(new V(q*.044f,h+.02f,.124f),.032f,.025f,.004f,0x2d3136,8);
+    Oval(new V(q*.044f,h+.02f,.127f),.025f,.018f,.003f,0xc3d4dd,8);
+   }
+  }
+  Oval(new V(0,h-.012f,.124f),.016f,.026f,.02f,Tint(skin,.9f),6);
+  if(scarf>=0){
+   Oval(new V(0,h+.02f,-.035f),.138f,.158f,.142f,scarf,14);
+   Tube(new V(0,h-.08f,-.05f),new V(0,1.34f-s,-.07f),.13f,.215f,scarf,12);
+   Tube(new V(-.13f,h-.13f,.06f),new V(.06f,1.2f-s,.2f),.05f,.075f,Tint(scarf,.9f),8);
+  }else{
+   Oval(new V(0,h+.065f,-.012f),.121f,.092f,.132f,hair,12);
+   Oval(new V(0,h+.005f,-.06f),.116f,.11f,.09f,hair,10);
+   Oval(new V(.02f,h+.12f,.05f),.07f,.04f,.07f,hair,8);
+  }
+  if(beard>=0){
+   Oval(new V(0,h-.075f,.035f),.104f,.072f,.1f,beard,12);
+   Tube(new V(-.042f,h-.035f,.118f),new V(.042f,h-.035f,.118f),.011f,.011f,beard,5);
+  }else Oval(new V(0,h-.055f,.114f),.026f,.006f,.004f,0x8a4a3e,6);
+  bool arc=hero&&g.bow&&!g.TaskOnly&&!g.Cabin;
+  float flex=arc?g.hero.aimBlend:0,swing=hero&&!arc?Max(0,Sin((.53f-a.cool)*8))*(a.cool>.12f?1:0):0;
+  for(int i=-1;i<=1;i+=2){
+   V shoulder=new V(i*.25f,1.37f-s+br,0),hand,elbow;
+   if(seated){hand=new V(i*.17f,.62f,.36f);elbow=new V(i*.27f,.92f,.12f);}
+   else{hand=new V(i*.29f,.86f,-stride*i*.55f);elbow=new V(i*.31f,1.1f,-stride*i*.2f-.03f);}
+   if(wave&&i==1){hand=new V(.36f,1.8f+.06f*Sin(g.time*9),.1f);elbow=new V(.38f,1.45f,.05f);}
+   if(arc){
+    if(i==1)hand=new V(.5f-.19f*flex,1.05f+.34f*flex,.26f+.4f*flex);
+    else hand=V.Lerp(hand,new V(-.04f,1.42f,.26f),flex);
+    elbow=V.Lerp(elbow,new V(i*.4f,1.33f,i==1?.32f:.07f),flex);
+   }else if(hero&&i==1&&!g.TaskOnly&&!g.Cabin){hand+=new V(.1f-.4f*swing,.15f+.34f*swing,.18f);elbow+=new V(0,.2f*swing,.42f*swing);}
+   Tube(shoulder,elbow,.072f,.064f,kameez,7);Tube(elbow,hand,.064f,.052f,kameez,7);
+   Oval(hand,.046f,.056f,.046f,skin,8);
+   if(hero&&i==1&&!g.TaskOnly&&!g.Cabin){if(arc)Crescent(hand,flex,0xffe48a);else MoonShard(hand,swing,0xff7734);}
+  }
+ }
+ readonly Actor[] folk=new Actor[8];
+ void Person(Hunt g,int slot,int look,V p,float yaw,bool seated=false,bool bandage=false,bool wave=false){
+  var a=folk[slot]??=new Actor(0,p);
+  a.p=a.home=p;a.yaw=yaw;a.avatar=20+look;a.crouchBlend=seated?1:0;a.track=bandage?1:0;a.fear=wave?1:0;
+  a.cycle=a.gait=a.speed=a.dead=a.wind=0;a.hp=1;a.species=0;a.type=0;
+  Draw(g,a);origin=V.Zero;angle=0;
+ }
+ static V Seat(int i)=>CampFire+Forward(i*1.05f+.3f)*2.35f;
+ void Sit(Hunt g,int slot,int look,int seat,bool bandage=false){V p=Seat(seat);Person(g,slot,look,p,Bearing(CampFire-p),true,bandage);}
+ float Toward(Hunt g,V p)=>Bearing(g.hero.p-p);
+ void Trip(Hunt g){
+  int L=Math.Min(g.leg,Legs);bool fin=g.page==Page.Finale;
+  if(g.TaskOnly&&!g.Driving&&!fin&&g.page==Page.Play)Marker(g);
+  if(L>=2){V cp=g.CarAt(out float cy);if(g.OnCampus||L==3||L==10||(L>=4&&L<=9))Car(cp,cy);}
+  if(L>=4&&L<=9)Camp(g);
+  V M=g.mission;
+  switch(L){
+   case 0:
+    Person(g,0,1,M,g.Talking?Toward(g,M):-1.5f);
+    Person(g,1,3,Uni(2.5f,418.8f),0,true);
+    Person(g,2,2,Uni(4.7f,422.4f),-2.3f);
+    break;
+   case 1:
+    Person(g,0,4,M,g.Talking?Toward(g,M):PI);
+    Person(g,1,5,Uni(20.6f,421.85f),0,true);
+    break;
+   case 2:
+    Person(g,0,2,M,Toward(g,M));
+    Person(g,1,1,Uni(-11.9f,-28.1f),Toward(g,Uni(-11.9f,-28.1f)));
+    Person(g,2,3,Uni(-12.8f,-27.0f),Toward(g,Uni(-12.8f,-27.0f)));
+    Person(g,3,4,Uni(-16.1f,-27.6f),Toward(g,Uni(-16.1f,-27.6f)));
+    Person(g,4,5,Uni(-16.9f,-28.8f),Toward(g,Uni(-16.9f,-28.8f)));
+    break;
+   case 4:
+    Sit(g,0,4,0);Sit(g,1,5,1);Sit(g,2,3,2);
+    Person(g,3,1,CampFire+P(-3,1.6f),Bearing(-P(-3,1.6f)));
+    Person(g,4,2,Parked+P(1.8f,1.4f),2.4f);
+    break;
+   case 5:case 6:{
+    Sit(g,0,4,0);Sit(g,1,3,2);
+    Person(g,2,2,L==5?M:Parked+P(2.3f,.3f),L==5?Toward(g,M):2.4f);
+    V hurt=River;Gem(hurt+Y(.18f),.42f,.3f,.36f,0x6f6a62,6);
+    Person(g,3,1,hurt,1.2f,true,false);
+    V medic=L==6?M:River+P(.9f,-.9f);
+    Person(g,4,5,medic,L==6&&g.Talking?Toward(g,medic):Bearing(hurt-medic),true);
+    break;}
+   case 7:
+    Person(g,0,4,M,g.Talking?Toward(g,M):Bearing(Grill-M));
+    Sit(g,1,1,1,true);Sit(g,2,5,2);Sit(g,3,3,3);Sit(g,4,2,4);
+    break;
+   case 8:
+    Sit(g,0,4,0);Sit(g,1,1,1,true);Sit(g,2,5,2);Sit(g,3,3,3);Sit(g,4,2,4);
+    break;
+   case 9:
+    Person(g,0,1,M,g.Talking?Toward(g,M):Bearing(CampFire-M),true,true);
+    Sit(g,1,5,2);Sit(g,2,3,3);
+    break;
+   case 11:case 12:{
+    V cam=Uni(-5,13.2f);
+    V[] spots={M,Uni(-1.7f,19.8f),Uni(1.6f,19.9f),Uni(2.8f,18.7f),Uni(-2.9f,18.7f),Uni(.3f,17.6f)};
+    int[] who={4,1,3,2,5,0};
+    for(int i=0;i<(fin?6:5);i++){
+     V p=fin&&i==0?Uni(0,19.2f):spots[i];
+     float yaw=fin?Bearing(cam-p):Toward(g,p);
+     Person(g,i,who[i],p,yaw,false,who[i]==1,fin&&(i==1||i==2));
+    }
+    break;}
+  }
+ }
+ void Car(V p,float yaw){
+  origin=p;angle=yaw;
+  const int paint=0xe6e7ea,glass=0x1f2b40,trim=0x2a2c31;
+  Timber(0,.56f,0,1.78f,.48f,4.3f,paint);
+  Timber(0,.33f,0,1.84f,.2f,4.38f,trim);
+  Timber(0,1.03f,-.22f,1.6f,.5f,2.2f,paint);
+  Timber(0,1.3f,-.22f,1.5f,.06f,2.0f,Tint(paint,.94f));
+  for(int q=-1;q<=1;q+=2){
+   Timber(q*.805f,1.05f,-.22f,.02f,.34f,1.9f,glass);
+   for(int z=-1;z<=1;z+=2){
+    V w=new V(q*.83f,.34f,z*1.38f);
+    Tube(w,w+new V(q*.16f,0,0),.34f,.34f,0x1b1c20,12);
+    Tube(w+new V(q*.16f,0,0),w+new V(q*.17f,0,0),.2f,.2f,0xb7bac0,10);
+   }
+  }
+  Timber(0,1.04f,.885f,1.42f,.38f,.03f,glass);
+  Timber(0,1.04f,-1.325f,1.42f,.36f,.03f,glass);
+  Timber(0,.5f,2.16f,.72f,.15f,.03f,trim);
+  Timber(0,.34f,2.2f,.42f,.11f,.02f,0xf2f2f2);
+  emit=true;
+  for(int q=-1;q<=1;q+=2){
+   Timber(q*.62f,.62f,2.155f,.36f,.13f,.04f,0xfff2cc);
+   Timber(q*.66f,.64f,-2.155f,.3f,.12f,.04f,0xd3232b);
+  }
+  emit=false;
+  origin=V.Zero;angle=0;
+ }
+ void TentAt(V p,int col,bool lamp){
+  origin=p;angle=Bearing(CampFire-p);
+  V a=new V(-1.1f,0,-1.2f),b=new V(1.1f,0,-1.2f),c=new V(-1.1f,0,1.2f),d=new V(1.1f,0,1.2f),r0=new V(0,1.45f,-1.25f),r1=new V(0,1.45f,1.25f);
+  Tri(a,c,r1,col);Tri(a,r1,r0,col);Tri(b,r0,r1,Tint(col,.82f));Tri(b,r1,d,Tint(col,.82f));
+  Tri(a,r0,b,Tint(col,.9f));
+  V l=new V(-.36f,0,1.21f),r=new V(.36f,0,1.21f),top=new V(0,1.18f,1.22f);
+  Tri(c,l,r1,Tint(col,.92f));Tri(d,r1,r,Tint(col,.92f));Tri(l,top,r1,Tint(col,.92f));Tri(r,r1,top,Tint(col,.92f));
+  Tri(l,r,top,lamp?0x5a3a1c:0x1b1a1f,false);
+  for(int q=-1;q<=1;q+=2)Tube(new V(0,0,q*1.26f),new V(0,1.5f,q*1.26f),.025f,.025f,0x9a9da3,4);
+  if(lamp){emit=true;Gem(new V(0,.38f,.85f),.07f,.1f,.07f,0xffc46a,5);emit=false;}
+  origin=V.Zero;angle=0;
+ }
+ void Camp(Hunt g){
+  bool night=g.leg>=7;
+  TentAt(Tent,0xd9792b,g.leg>=8);TentAt(Tent+P(8.5f,1),0x2f5d8a,g.leg>=8);TentAt(Tent+P(-1,-6.5f),0x5b7a3a,false);
+  origin=CampFire;angle=0;
+  for(int i=0;i<9;i++)Gem(Forward(i*.698f)*.62f+Y(.07f),.16f,.11f,.14f,0x6f6a62,5);
+  for(int i=0;i<4;i++)Tube(Forward(i*1.57f)*.45f+Y(.07f),Forward(i*1.57f+PI)*.45f+Y(.2f),.06f,.06f,0x4a2f1f,5);
+  for(int s=0;s<5;s++){
+   V at=Forward(s*1.05f+.3f)*2.35f,side=Forward(s*1.05f+.3f+PI/2)*.62f;
+   Tube(at-side+Y(.17f),at+side+Y(.17f),.17f,.17f,0x6b4a30,7);
+  }
+  float size=night?1:.55f;
+  emit=true;
+  for(int i=0;i<9;i++){
+   float fl=.35f+.18f*Sin(g.time*9+i*1.7f);
+   Gem(Forward(i*.7f)*.15f*size+Y((.3f+fl*.3f)*size),.11f*size,(.3f+fl*.35f)*size,.1f*size,i%3==0?0xffd25a:i%3==1?0xff8a2a:0xff5a1e,4);
+  }
+  for(int i=0;i<12;i++){float u=Unit(g.time*.55f+i*.37f);Gem(Forward(i*2.3f+u)*(.15f+u*.35f)+Y(.4f+u*2.1f*size),.016f,.016f,.016f,0xffb347,3);}
+  emit=false;
+  origin=Grill;
+  Timber(0,.82f,0,1.3f,.2f,.52f,0x2b2b2e);
+  for(int q=-1;q<=1;q+=2)for(int z=-1;z<=1;z+=2)Tube(new V(q*.58f,.72f,z*.2f),new V(q*.62f,0,z*.24f),.025f,.025f,0x2b2b2e,4);
+  emit=true;Timber(0,.93f,0,1.2f,.03f,.42f,night?0xff6a2a:0xa8432a);emit=false;
+  if(night)for(int j=0;j<6;j++){
+   float x=-.5f+j*.2f;
+   Tube(new V(x,.97f,-.32f),new V(x,.97f,.32f),.008f,.008f,0xc8ccd2,4);
+   Tube(new V(x,.97f,-.18f),new V(x,.97f,.18f),.034f,.034f,0x7a3b1d,6);
+  }
+  Timber(1.25f,.25f,.3f,.62f,.5f,.42f,0x2f6db3);Timber(1.25f,.52f,.3f,.64f,.06f,.44f,0xf1f1f1);
+  origin=V.Zero;angle=0;
+ }
  public void Paint(Hunt g,bool effectsOnly=false){
   Clear();
   if(!effectsOnly&&g.page!=Page.Menu&&g.page!=Page.Modes&&g.page!=Page.Controls)Draw(g,g.hero);
   if(!effectsOnly)foreach(var a in g.actors)Draw(g,a);
   origin=V.Zero;angle=0;
   if(g.Cabin){Lodge(g);return;}
-  if(g.TaskOnly&&g.page!=Page.Won)Beacon(g);
+  if(g.trip){Trip(g);if(g.OnCampus||g.leg==3||g.leg==10)return;}
+  else if(g.TaskOnly&&g.page!=Page.Won)Beacon(g);
   for(int j=0;j<180;j++){
    float t=g.time*.57f+j;
    V pos=P(39*Sin(j*134.1f)+Sin(t),30*Cos(j*11.9f)+Cos(t))+Y(1.75f+1.55f*Sin(t*.8f));
@@ -491,7 +713,9 @@ public class Cast:Shape {
   bool kael=a.type==0&&role==12,npc=a.type==3,lion=a.type==0&&role==1,scout=a.type==0&&(role==2||kael),crew=a.type==0&&role>=3&&role<12;
   if(a.type==0&&a.avatar<0){origin+=Y(g.lift);if(g.lift>.12f)stride=.43f;}
   origin+=Y(.045f*Abs(Sin(a.cycle))+.014f*Sin(g.time*3));
-  if(a.species>0){
+  bool student=a.type==0&&(a.avatar>=20||a.avatar<0&&g.trip);
+  if(student)Student(g,a,a.avatar>=20?a.avatar-20:0,stride);
+  else if(a.species>0){
    int k=a.species;var geo=herd[k];var colors=hides[k];
    if(k==1)origin+=Y(Abs(stride)*.56f);
    V Walk(V p){
@@ -759,7 +983,7 @@ public class Cast:Shape {
     }
    }
   }
-  if(scout||npc||lion||crew){
+  if(!student&&(scout||npc||lion||crew)){
    for(int i=start;i<pts.Count;i++){
     V local=pts[i]-origin;
     float scale=scout?.78f:npc?.86f:.85f;
@@ -769,7 +993,7 @@ public class Cast:Shape {
     pts[i]=origin+new V(local.X*scale,local.Y+.115f*Limit(local.Y/.84f,0,1),local.Z*scale);
    }
   }
-  float cb=a.type==0&&g.page!=Page.Finale?g.hero.crouchBlend:0;
+  float cb=a.type==0&&a.avatar<0&&g.page!=Page.Finale?g.hero.crouchBlend:0;
   if(a.type==0&&a.hp>0&&cb>.001f){
    for(int i=start;i<pts.Count;i++){
     var p=pts[i]-origin;

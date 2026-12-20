@@ -387,6 +387,95 @@ internal sealed class Test
         h.Retry();Check(h.Endless&&h.score==0&&h.endlessBest==100,"endless record");
         h.Home();Check(!h.story&&h.page==Page.Menu,"back to menu");
     }
+    // Second story: One Night Out, from the last class to the drive home.
+    void Night()
+    {
+        var t = new Hunt();
+        t.props.Clear();
+        var campus = new Campus(t);
+        Check(t.blocks.Count > 60 && campus.pts.Count > 30000 && campus.pts.Count % 3 == 0, "campus built");
+        Check(campus.colors.Any(c => (c & Shape.Glow) != 0) && campus.pts.All(v => float.IsFinite(v.LengthSquared())), "campus lights and finite mesh");
+        Check(campus.pts.All(v => v.X > 200), "campus far from the valley");
+        void Take()
+        {
+            for (int i = 0; i < t.actors.Count; i++) t.actors[i].p = P(14 + i, -20);
+            var next = t.actors.First(a => a.hp > 0 && a.type != 3);
+            t.hero.p = P(0, 0); t.yaw = 0; t.hero.cool = 0; t.stamina = 100; t.bow = false;
+            next.p = P(0, 1.2f); t.Tick(Dt, 0, 0, false, false, true);
+        }
+        int wallet = t.coins;
+        t.ContinueTrip();
+        Check(t.trip && !t.story && t.leg == 0 && t.Indoor && t.OnCampus && t.TaskOnly && t.Goal == 0 && t.Guards == 0, "classroom opening");
+        for (int i = 0; i < 240; i++) t.Tick(Dt, 0, 1, true, false, false);
+        Check(t.hero.p.Z <= 424.21f && t.Indoor, "classroom wall stops you");
+        for (int i = 0; i < 240; i++) t.Tick(Dt, -1, 0, true, false, false);
+        Check(t.hero.p.X >= CX - 6.21f, "side wall stops you");
+        t.hero.p = Uni(0, 417.2f);
+        t.Interact();
+        Check(t.leg == 0, "talking needs you close");
+        for (int n = 0; n < Legs; n++)
+        {
+            Check(t.leg == n && t.page == Page.Play, "night stage " + n);
+            if (t.Driving)
+            {
+                for (int i = 0; i < (int)(RideTime / Dt) + 4 && t.leg == n; i++) t.Tick(Dt, 0, 0, false, false, false);
+                Check(t.leg == n + 1 && !t.Driving, "drive " + n);
+                continue;
+            }
+            if (t.TripHunt)
+            {
+                Check(t.Goal == t.Quota && t.Guards == (n == 4 ? 2 : 0), "hunt setup " + n);
+                if (n == 8) Check(t.actors.Where(a => a.type != 3).All(a => a.type == 2), "boars at night");
+                Check(t.actors.Where(a => a.type != 3).All(a => (a.p - CampFire).Length() > 9), "animals start away from camp");
+                int quota = t.Quota;
+                for (int j = 0; j < quota; j++) Take();
+                Check(t.page == Page.Won && t.leg == n + 1, "night hunt " + n);
+                t.Proceed();
+                continue;
+            }
+            if (t.Cargo > 0) Check(t.meat >= t.Cargo, "meat for the barbecue");
+            t.hero.p = t.mission;
+            Check(t.Talking && t.Speaker.Length > 0 && t.Line.Contains(":"), "conversation " + n);
+            int meat = t.meat;
+            t.Interact();
+            if (n == 7) Check(t.meat == meat - 3, "barbecue uses the meat");
+        }
+        Check(t.page == Page.Finale && t.tripDone && t.leg == Legs, "night ending");
+        Check(t.coins >= wallet + 1500, "first finish reward");
+        int after = t.coins; t.ContinueTrip();
+        Check(t.leg == 0 && t.page == Page.Play, "replay from the classroom");
+        t.leg = 11; t.ContinueTrip(); t.hero.p = t.mission; t.Interact();
+        Check(t.coins == after && t.page == Page.Finale, "one finish reward");
+        // the river rescue has a clock
+        var r = new Hunt();
+        r.leg = 6; r.ContinueTrip();
+        for (int i = 0; i < (int)(RescueTime / Dt) + 10 && r.page == Page.Play; i++) r.Tick(Dt, 0, 0, false, false, false);
+        Check(r.page == Page.Lost, "too late for Hamza");
+        r.Retry();
+        Check(r.leg == 6 && r.page == Page.Play && r.rescue == RescueTime, "retry the rescue");
+        r.Home();
+        Check(!r.trip && r.page == Page.Menu, "menu after the night");
+        // every scene draws and the camera stays sane
+        var ui = new Surface();
+        new Campus(ui.g);
+        var cast = new Cast(System.IO.File.ReadAllBytes("../Assets/Resources/Stag.bytes"));
+        for (int l = 0; l <= Legs; l++)
+        {
+            ui.g.leg = l; ui.g.ContinueTrip();
+            if (l == Legs) { ui.g.leg = Legs; ui.g.page = Page.Finale; }
+            for (int frame = 0; frame < 12; frame++)
+            {
+                ui.g.Tick(Dt, 0, 1, false, false, false);
+                ui.Camera(frame * Dt);
+                cast.Paint(ui.g, true);
+                Check(cast.pts.Count % 3 == 0 && cast.pts.All(v => float.IsFinite(v.LengthSquared())), "scene " + l);
+                Check(float.IsFinite((ui.eye - ui.look).Length()) && (ui.eye - ui.look).Length() > .8f, "camera " + l);
+            }
+            cast.Clear(); cast.Draw(ui.g, ui.g.hero);
+            Check(cast.pts.Count > 500 && cast.pts.All(v => v.Y > -.2f && v.Y < 2.6f + ui.g.lift), "student hero " + l);
+        }
+        Console.WriteLine($"One night out   {Legs} stages   campus {campus.pts.Count / 3} triangles, {t.blocks.Count} solids");
+    }
     void Geometry()
     {
         var ui = new Surface();
@@ -477,7 +566,7 @@ internal sealed class Test
             g.kills++;g.ClaimBadge(i);g.ClaimBadge(i);Check(g.coins==g.BadgeReward(i),"one reward per badge");
         }
         g.coins=2300;g.Buy(4);Check(g.Gear=="Orchid","orchid");g.Buy(8);Check(g.Gear=="Aurora"&&g.coins==0,"aurora");
-        Saga();Geometry();
+        Saga();Night();Geometry();
         Console.WriteLine($"{assertions-failures}/{assertions} checks passed");
         return failures == 0 ? 0 : 1;
     }

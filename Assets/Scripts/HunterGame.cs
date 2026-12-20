@@ -90,12 +90,13 @@ public class HunterGame : MonoBehaviour {
   if(g.chapter>=4)g.people|=1<<12;
   g.finished=PlayerPrefs.GetInt("ValleyRestored")==1;g.endlessBest=PlayerPrefs.GetInt("LongestRun");
   g.aid=Mathf.Clamp(PlayerPrefs.GetInt("ValleyAid"),0,3);
+  g.leg=Mathf.Clamp(PlayerPrefs.GetInt("TripStep"),0,Hunt.Legs);g.tripDone=PlayerPrefs.GetInt("TripDone")==1;
   ui.hints=PlayerPrefs.GetInt("ControlHints",1)!=0;
   ui.quality=Mathf.Clamp(PlayerPrefs.GetInt("ValleyGraphics",SystemInfo.graphicsMemorySize>=8000?2:1),0,2);
   ui.SetQuality=ApplyDisplay;
   g.save=()=>{
    saveDirty=true;
-   PlayerPrefs.SetInt("ValleyAid",g.aid);PlayerPrefs.SetInt("ControlHints",ui.hints?1:0);PlayerPrefs.SetInt("ValleyGraphics",ui.quality);
+   PlayerPrefs.SetInt("ValleyAid",g.aid);PlayerPrefs.SetInt("TripStep",g.leg);PlayerPrefs.SetInt("TripDone",g.tripDone?1:0);PlayerPrefs.SetInt("ControlHints",ui.hints?1:0);PlayerPrefs.SetInt("ValleyGraphics",ui.quality);
    PlayerPrefs.SetInt("MarketStep",g.chapter);PlayerPrefs.SetInt("Cargo",g.meat);PlayerPrefs.SetInt("TrailBoots",g.boots?1:0);PlayerPrefs.SetInt("LongestRun",g.endlessBest);PlayerPrefs.SetInt("ValleyRestored",g.finished?1:0);
    PlayerPrefs.SetInt("WildKills",g.kills);PlayerPrefs.SetInt("ValleyWins",g.wins);
    PlayerPrefs.SetInt("Marks",g.badges);PlayerPrefs.SetInt("Partner",g.partner);PlayerPrefs.SetInt("Chapters",g.chapters);
@@ -143,8 +144,8 @@ public class HunterGame : MonoBehaviour {
   int selected=g.skin;int oldAvatar=g.hero.avatar;
   if(roster&&ui.GuardView)g.hero.avatar=ui.PreviewSkin;
   if(roster&&ui.PreviewSkin>=0)g.skin=ui.PreviewSkin;
-  try{for(int i=0;i<3;i++)Pose(hunters[i],i,g.page!=Page.Finale&&!g.Talking&&(roster||!ui.Main)&&(g.skin>=3?0:g.skin)==i?g.hero:null,roster);}finally{g.skin=selected;g.hero.avatar=oldAvatar;}
-  Pose(partnerMesh,15,!ui.Main&&!g.Talking&&!g.Cabin&&g.partner>=3&&g.partner!=g.skin?g.escort:null);
+  try{for(int i=0;i<3;i++)Pose(hunters[i],i,g.page!=Page.Finale&&!g.Talking&&!g.Driving&&(roster||!ui.Main)&&(g.skin>=3?0:g.skin)==i?g.hero:null,roster);}finally{g.skin=selected;g.hero.avatar=oldAvatar;}
+  Pose(partnerMesh,15,!ui.Main&&!g.Talking&&!g.Cabin&&!g.trip&&g.partner>=3&&g.partner!=g.skin?g.escort:null);
   for(int i=0;i<7;i++){
    if(ui.Main&&i==0&&!roster){menuDeer??=new Actor(1,Hunt.P(-16,-6)){yaw=2.7f};Pose(animals[0],3,menuDeer);}
    else Pose(animals[i],3+i,!ui.Main&&i<g.Goal?g.actors[i]:null);
@@ -161,9 +162,20 @@ public class HunterGame : MonoBehaviour {
  int region=-1;
  public Hunt Game=>ui.g;
  void EnvironmentPass(Hunt g){
-  int index=ui.Main?0:g.map;
+  // Campfire light for the night at camp, with a gentle flicker.
+  bool fire=!ui.Main&&g.trip&&g.leg>=4&&g.leg<=9;
+  Shader.SetGlobalVector("_Fire",fire?new Vector4(Hunt.CampFire.X,.6f,Hunt.CampFire.Z,(g.leg>=7?1f:.45f)*(.9f+.1f*Mathf.Sin(Time.time*11)+.06f*Mathf.Sin(Time.time*23))):Vector4.zero);
+  int index=ui.Main?0:g.Sky;
   if(index==region)return;region=index;
   Shader.SetGlobalFloat("_Habitat",region);
+  if(region>=3){
+   // 3 campus dusk, 4 night in the forest, 5 sunrise
+   sunrise.transform.rotation=Quaternion.Euler(region==4?38:region==3?20:15,region==4?140:region==3?250:95,0);
+   sunrise.shadowStrength=region==4?.45f:region==3?.6f:.8f;
+   cam.backgroundColor=region==5?new Color(1,.72f,.58f):region==4?new Color(.04f,.05f,.1f):new Color(.1f,.12f,.22f);
+   weather.clip=clips["wind"];weather.volume=region==4?.3f:.22f;weather.Play();
+   return;
+  }
   sunrise.transform.rotation=Quaternion.Euler(plans[region]?plans[region].sunAltitude:49,region==1?168:213,0);
   sunrise.shadowStrength=region==1?.5f:.91f;
   cam.backgroundColor=region==2?new Color(1,.68f,.46f):region==1?new Color(.62f,.76f,.81f):new Color(1,.92f,.72f);
@@ -202,10 +214,36 @@ public class HunterGame : MonoBehaviour {
   pos.Clear();colors.Clear();
   if(pos.Capacity<n){pos.Capacity=n;colors.Capacity=n;}
   if(identity.Length<n){int old=identity.Length;System.Array.Resize(ref identity,Mathf.Max(n,old*2));for(int i=old;i<identity.Length;i++)identity[i]=i;}
-  for(int i=0;i<n;i++){pos.Add(Vec(s.pts[i]));colors.Add(Display.ColorOf(s.colors[i]));}
+  for(int i=0;i<n;i++){
+   int c=s.colors[i];var col=Display.ColorOf(c);
+   if((c&Shape.Glow)!=0)col.a=0; // alpha 0 tells the shader to draw it unlit (lamps, windows, fire)
+   pos.Add(Vec(s.pts[i]));colors.Add(col);
+  }
   mesh.Clear();mesh.SetVertices(pos);mesh.SetColors(colors);mesh.SetIndices(identity,0,n,MeshTopology.Triangles,0);
  }
+ // Diagnostic: TheHunter.exe -nightShot <stage> <png> opens one stage of One Night Out, saves a
+ // screenshot and quits, without touching your saved progress.
+ int shotStage=-1;string shotFile;float shotClock;
+ void NightShot(Hunt g){
+  if(shotClock==0){
+   g.save=()=>{};
+   if(shotStage>=Hunt.Legs){g.leg=Hunt.Legs-1;g.ContinueTrip();g.hero.p=g.mission;g.Interact();}
+   else{
+    g.leg=shotStage;g.ContinueTrip();
+    if(g.TaskOnly&&!g.Driving){
+     var to=g.mission-g.hero.p;to.Y=0;
+     if(to.Length()>.1f){to=System.Numerics.Vector3.Normalize(to);g.hero.p=g.mission-to*3.4f;g.yaw=g.hero.yaw=Hunt.Bearing(to);}
+    }
+   }
+  }
+  shotClock+=Time.unscaledDeltaTime;
+  if(shotClock>(shotStage==3||shotStage==10?5f:3f)&&shotFile!=null){ScreenCapture.CaptureScreenshot(shotFile);shotFile=null;Invoke(nameof(QuitShot),1.5f);}
+ }
+ void QuitShot(){Application.Quit();}
  void Awake(){
+  var args=System.Environment.GetCommandLineArgs();
+  int at=System.Array.IndexOf(args,"-nightShot");
+  if(at>=0&&at+2<args.Length&&int.TryParse(args[at+1],out shotStage))shotFile=args[at+2];else shotStage=-1;
   characterLight=new MaterialPropertyBlock();
   // vsync to the monitor instead of a hard 75 fps cap
   Application.targetFrameRate=-1;
@@ -240,9 +278,39 @@ public class HunterGame : MonoBehaviour {
   mat=surface;BindScene();
   dynamicMesh=Layer("Motes and campfire");dynamicMesh.MarkDynamic();
   cast=new Cast(Resources.Load<TextAsset>("Stag").bytes);
+  BuildCampus();
+ }
+ Material signs;
+ // COMSATS Wah for the second story: one static mesh plus a few 3D signs.
+ void BuildCampus(){
+  var campus=new Campus(ui.g);
+  Upload(Layer("COMSATS Wah campus"),campus);
+  signs=new Material(Resources.Load<Shader>("SignText")){mainTexture=ui.font.material.mainTexture};
+  float x=Hunt.CX;
+  var white=new Color(.97f,.96f,.93f);var ink=new Color(.17f,.2f,.25f);
+  Sign("COMSATS UNIVERSITY\nWah Campus",x+23.85f,7.55f,6,90,.62f,white);
+  Sign("COMSATS UNIVERSITY\nWah Campus",x+31,7.75f,-6.12f,0,.5f,white);
+  Sign("ACADEMIC BLOCK",x,4.25f,22.2f,0,.42f,new Color(1,.93f,.8f));
+  Sign("COMSATS UNIVERSITY ISLAMABAD",x,5.15f,-40.74f,0,.42f,white);
+  Sign("WAH CAMPUS",x,5.15f,-39.26f,180,.45f,white);
+  Sign("LAST CLASS OF THE SEMESTER",x,2.25f,424.3f,0,.2f,ink);
+  Sign("Exams are over. See you next term!",x,1.8f,424.3f,0,.14f,ink);
+  Sign("5:40 PM",x+4.45f,2.75f,424.4f,0,.17f,new Color(1,.55f,.4f));
+  Sign("EXIT",x+6.405f,2.46f,422.8f,90,.16f,white);
+  Sign("NOTICES",x-3.6f,2.27f,415.6f,180,.12f,ink);
+  Sign("FACULTY ROOM",x+24,2.88f,424.4f,0,.24f,white);
+  Sign("Department of Computer Science",x+24,2.64f,424.4f,0,.11f,white);
+ }
+ void Sign(string text,float x,float y,float z,float rotation,float height,Color color){
+  var go=new GameObject("Sign  "+text.Replace("\n"," "));
+  go.transform.SetPositionAndRotation(new Vector3(x,y,z),Quaternion.Euler(0,rotation,0));
+  var t=go.AddComponent<TextMesh>();
+  t.font=ui.font;t.text=text;t.fontSize=64;t.characterSize=height*10f/64f;
+  t.anchor=TextAnchor.MiddleCenter;t.alignment=TextAlignment.Center;t.color=color;t.lineSpacing=.9f;
+  go.GetComponent<MeshRenderer>().sharedMaterial=signs;
 
  }
- void OnApplicationFocus(bool focus){if(!focus){if(ui.Playing)ui.Escape();FlushSave();}}
+ void OnApplicationFocus(bool focus){if(!focus&&shotStage<0){if(ui.Playing)ui.Escape();FlushSave();}}
  RenderTexture high;
  Camera output;
  void OnDestroy(){
@@ -257,7 +325,7 @@ public class HunterGame : MonoBehaviour {
   QualitySettings.anisotropicFiltering=AnisotropicFiltering.ForceEnable;
   QualitySettings.antiAliasing=q==1?4:2;
   QualitySettings.globalTextureMipmapLimit=q==0?2:q==1?1:0;
-  if(!Application.isEditor){
+  if(!Application.isEditor&&shotStage<0){
    Screen.SetResolution(width,width*9/16,FullScreenMode.FullScreenWindow);
    if(high){cam.targetTexture=null;high.Release();Destroy(high);high=null;}
    if(output)output.enabled=false;
@@ -280,6 +348,7 @@ public class HunterGame : MonoBehaviour {
  void Start(){ApplyDisplay(ui.quality);}
  void Update(){
   var g=ui.g;
+  if(shotStage>=0)NightShot(g);
   if(ui.Confirming){
    Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
    if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.N))ui.Escape();
@@ -299,7 +368,7 @@ public class HunterGame : MonoBehaviour {
   if(saveDirty&&(!ui.Playing||(saveTimer+=Time.unscaledDeltaTime)>8))FlushSave();
   if(ui.Playing){
    if(Input.GetKeyDown(KeyCode.B))ui.ShopOpen();
-   if(!g.Cabin&&Input.GetKeyDown(KeyCode.Tab))g.showMap=!g.showMap;
+   if(!g.Cabin&&!(g.trip&&(g.OnCampus||g.Driving))&&Input.GetKeyDown(KeyCode.Tab))g.showMap=!g.showMap;
    if(!g.showMap){
     if(Input.GetKeyDown(KeyCode.Alpha1))g.Equip(0);
     if(Input.GetKeyDown(KeyCode.Alpha3))g.Equip(1);
@@ -339,11 +408,13 @@ public class HunterGame : MonoBehaviour {
   g.Tick(Time.deltaTime,x,z,Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift),Input.GetKeyDown(KeyCode.Space),(!inspect&&!pointer&&locked&&Input.GetMouseButtonDown(0))||Input.GetKeyDown(KeyCode.F));
   aimTarget=ui.Playing&&!g.showMap&&!g.Cabin&&!g.TaskOnly?g.Target():null;
   ui.Camera(Time.time);
-  if(!ui.Main&&!g.Cabin&&!g.Talking){
-   var side=Hunt.Forward(g.yaw+ui.orbit+Mathf.PI*.5f)*(g.aiming?.99f:.88f);
+  if(!ui.Main&&!g.Cabin&&!g.Talking&&!g.Driving&&g.page!=Page.Finale){
+   var side=Hunt.Forward(g.yaw+ui.orbit+Mathf.PI*.5f)*(g.aiming?.99f:g.Indoor?.55f:.88f);
    var slide=(ui.eye-ui.look).Length()<2.5f?.15f:1;
    ui.eye+=side*slide;ui.look+=side*slide;
   }
+  if(g.Indoor)ui.eye=g.Room(ui.eye);
+  if(signs&&signs.mainTexture!=ui.font.material.mainTexture)signs.mainTexture=ui.font.material.mainTexture;
   cam.fieldOfView=g.Talking?42f:g.Cabin?51f:Mathf.Lerp(cam.fieldOfView,ui.Main?(g.page==Page.Heroes?48f-ui.zoom*28:42f):g.aiming?36f:g.hero.speed>5?61f:54f,1-Mathf.Exp(-7*Time.deltaTime));
   var bob=ui.Playing&&g.lift==0?Mathf.Sin(g.hero.cycle*2)*.018f:0;
   transform.position=Vec(ui.eye)+Vector3.up*(g.calm?0:bob+g.hit*.22f*Mathf.Sin(Time.time*66));

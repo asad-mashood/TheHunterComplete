@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using V=System.Numerics.Vector3;
 using static System.MathF;
@@ -161,7 +161,134 @@ public class Hunt {
  public int chapter,endlessBest;
  public bool finished;
  public int aid;
- public bool Choice=>Talking&&(chapter==10||chapter==13);
+ public bool Choice=>story&&Talking&&(chapter==10||chapter==13);
+ // ---- Second story: One Night Out. Last class at COMSATS Wah, a shikar, a night in camp, home at sunrise. ----
+ public const float CX=400; // the campus sits far east of the valley, past the camera's far plane
+ public const int Legs=12;
+ public bool trip,tripDone;
+ public int leg;
+ public float ride,rescue;
+ public const float RideTime=11,RescueTime=30;
+ public readonly List<float[]> blocks=new List<float[]>(); // campus solids: x0,z0,x1,z1,height (world)
+ readonly List<Prop> tripProps=new List<Prop>();
+ public bool Campaign=>story||trip;
+ public bool Indoor=>trip&&leg<=1&&page!=Page.Finale;
+ public bool OnCampus=>trip&&(leg<=2||leg>=11);
+ public bool Driving=>trip&&(leg==3||leg==10)&&page==Page.Play;
+ public bool TripHunt=>trip&&(leg==4||leg==8);
+ public int Sky=>!trip?map:leg<=3?3:leg<=6?2:leg<=9?4:5;
+ public static readonly string[] Crew={"Hamza","Bilal","Ayesha","Sir Tariq","Ma'am Sana"};
+ public static V Uni(float x,float z)=>P(CX+x,z);
+ public static readonly V CampFire=P(-5,8),Grill=P(-3.2f,6.2f),Tent=P(-10,12),River=P(-39.5f,13),Parked=P(-32,-28);
+ public string Place=>!trip?MapName:leg==0?"Classroom":leg==1?"Faculty room":leg<=2||leg>=11?"COMSATS Wah":leg==3||leg==10?"On the road":"Shikar camp";
+ static readonly string[] TripGoals={"Talk to Hamza by the window","Find Sir Tariq in the faculty room","Meet Bilal at his car","Drive out to the jungle","Hunt three animals for the barbecue","Get the first-aid kit from the car","Reach Hamza at the river","Bring the meat to the barbecue","Drive off two wild boars","Sleep in your tent","Drive back to campus","Say goodbye at the main block","Back home"};
+ public static string TripObjective(int l)=>TripGoals[Math.Min(l,Legs)];
+ static readonly string[] TripBriefs={"5:40 PM. The last class of the semester just ended.","A trip needs a teacher. Sir Tariq is still in the faculty room.","Evening on campus. Bilal is waiting in the car park.","Out through the main gate and up into the hills.","Forest wardens walk these paths at dusk. Stay out of their sight.","Hamza slipped on the river rocks! Ma'am Sana needs her kit.","Hamza is hurt by the river, west of camp. Hurry!","The fire is ready. Sir Tariq is at the grill.","The smell of the barbecue drew wild boars to camp!","The fire burns low. Ma'am Sana keeps the first watch.","Sunrise. Bilal drives everyone back to Wah.","Back on campus. Everyone gathers by the steps.","The day is over."};
+ static readonly string[] TripTalks={"Hamza: Exams are done, yaar! Let's go on a shikar tonight.","Sir Tariq: A shikar? Count me in. Ma'am Sana will bring the first-aid kit.","Bilal: Everyone in! The jungle is an hour from Wah.","Bilal: Hold on, the hill road is bumpy.","","Bilal: Here, the red bag. Run, I'll bring the torch!","Ma'am Sana: Only a sprain. Hold still, Hamza. You'll walk tomorrow.","Sir Tariq: Seekh kebabs under the stars. Best class we ever had!","","Hamza: Good night, yaar. Best shikar ever.","","Sir Tariq: Go home and rest. Next semester, we do this again.",""};
+ static readonly string[] TripSpeakers={"Hamza","Sir Tariq","Bilal","Bilal","","Bilal","Ma'am Sana","Sir Tariq","","Hamza","","Sir Tariq",""};
+ static readonly string[] TripDetails={"Hamza is in","Sir Tariq and Ma'am Sana join","Leave campus","","","First-aid kit","Hamza is safe","Deliver 3 meat packs","","Sleep until morning","","End the day",""};
+ public string TripBrief=>TripBriefs[Math.Min(leg,Legs)];
+ public static readonly string[] TripMemories={"Hamza: My ankle still hurts, but I'd go again tomorrow.","Ma'am Sana: Everyone came home safe. That is what matters.","Bilal: My car smells of smoke and kebabs now.","We left campus as classmates. We came back as friends."};
+ public void ContinueTrip(){
+  if(leg>=Legs)leg=0;
+  story=false;trip=true;map=0;
+  if(leg==4)meat=0;
+  Begin(0);
+  ride=0;rescue=RescueTime;
+  float face=0;V at=hero.p;
+  switch(leg){
+   case 0:at=Uni(0,417.2f);mission=Uni(-4.3f,422.4f);break;
+   case 1:at=Uni(24,416.6f);mission=Uni(26.6f,422.2f);break;
+   case 2:at=Uni(0,17.5f);face=PI;mission=Uni(-14,-28.6f);break;
+   case 5:at=P(-6,2);face=-2.4f;mission=Parked+P(1.8f,1.4f);break;
+   case 6:at=Parked+P(2.4f,2.6f);face=-.3f;mission=River+P(.9f,-.9f);break;
+   case 7:at=River+P(2,-1);face=1.3f;mission=Grill+P(0,-1.1f);break;
+   case 9:at=CampFire+P(1,-3.5f);face=-.6f;mission=Tent+P(1.4f,-1.4f);break;
+   case 11:at=Uni(-12,-27.2f);face=.55f;mission=Uni(0,19.2f);break;
+   default:face=yaw;mission=hero.p;break;
+  }
+  if(leg==4||leg==8){
+   // keep the opening spawns away from the people sitting at camp
+   for(int i=0;i<Goal&&i<actors.Count;i++){
+    var a=actors[i];
+    if(leg==8){a.type=2;a.species=0;a.p=a.home=Safe(CampFire+Forward(1.2f+i*2.6f)*12.5f);}
+    else if((a.p-CampFire).Length()<11)a.p=a.home=Safe(P(17,-5+i*6));
+   }
+   if(leg==8){at=CampFire+P(-1,-3.6f);face=.3f;}
+  }
+  hero.p=at;hero.yaw=yaw=face;
+  if(leg==8)hero.p=Safe(at);
+  SyncTripProps();
+  save();
+ }
+ void SyncTripProps(){
+  foreach(var o in tripProps)props.Remove(o);
+  tripProps.Clear();
+  if(!trip||OnCampus||leg==3||leg==10)return;
+  tripProps.Add(new Prop(2,Parked,1.75f,1.5f));
+  tripProps.Add(new Prop(2,Tent,1.3f,1.6f));
+  tripProps.Add(new Prop(2,Tent+P(8.5f,1),1.3f,1.6f));
+  tripProps.Add(new Prop(2,Tent+P(-1,-6.5f),1.3f,1.6f));
+  tripProps.Add(new Prop(1,CampFire,.85f,.6f));
+  props.AddRange(tripProps);
+ }
+ void FinishRide(){leg++;ContinueTrip();sound("reward");}
+ void TripInteract(){
+  if(Driving){FinishRide();return;}
+  if(TripHunt){Collect();return;}
+  if(leg>=Legs)return;
+  if(Distance>2){Tell("Move closer to the gold marker");return;}
+  if(Cargo>0&&meat<Cargo){Tell("Missing meat   /   Hunt "+(Cargo-meat)+" more");return;}
+  if(Cargo>0)meat-=Cargo;
+  V previous=hero.p;float face=yaw;
+  leg++;sound("reward");
+  if(leg==Legs){
+   if(!tripDone){coins+=1500;tripDone=true;}
+   page=Page.Finale;if(skin==1)sound("sheru");save();return;
+  }
+  ContinueTrip();
+  if(leg==6||leg==7){hero.p=previous;yaw=hero.yaw=face;}
+  if(leg==2)Tell("Sir Tariq and Ma'am Sana are coming along",3);
+  if(leg==6)Tell("First-aid kit   /   Run to the river",3);
+  if(leg==7)Tell("Hamza is patched up   /   Back to camp",3);
+ }
+ public V CarAt(out float heading){
+  if(leg<=2||leg>=11){heading=leg>=11?-PI/2:PI/2;return Uni(-14,-31);}
+  if(leg==3||leg==10){
+   float u=Limit(ride/RideTime,0,1);u=u*u*(3-2*u);
+   V a=CarPath(leg==3?u:1-u),b=CarPath(Limit(leg==3?u+.01f:1-u-.01f,0,1));
+   if(leg==10&&u>.985f){heading=-PI/2;return a;}
+   heading=(b-a).Length()>.0001f?Bearing(b-a):PI/2;return a;
+  }
+  heading=.62f;return Parked;
+ }
+ static readonly V[] Route={Uni(-14,-31),Uni(-6,-31),Uni(-.6f,-35),Uni(0,-42),Uni(0,-172)};
+ static V CarPath(float u){
+  float total=0;for(int i=1;i<Route.Length;i++)total+=(Route[i]-Route[i-1]).Length();
+  float d=u*total;
+  for(int i=1;i<Route.Length;i++){
+   float seg=(Route[i]-Route[i-1]).Length();
+   if(d<=seg)return V.Lerp(Route[i-1],Route[i],d/seg);
+   d-=seg;
+  }
+  return Route[Route.Length-1];
+ }
+ public bool Solid(V p,float pad=0){
+  foreach(var b in blocks)if(p.X>b[0]-pad&&p.X<b[2]+pad&&p.Z>b[1]-pad&&p.Z<b[3]+pad&&p.Y<b[4])return true;
+  return false;
+ }
+ public V Room(V p){
+  if(!Indoor)return p;
+  float cx=CX+(leg==0?0:24),hw=leg==0?6.2f:5.2f;
+  return new V(Limit(p.X,cx-hw,cx+hw),Min(p.Y,3.12f),Limit(p.Z,415.8f,424.2f));
+ }
+ V Slide(V p,V d){
+  V q=p+P(d.X,0);if(Solid(q,.3f))q=p;
+  V r=q+P(0,d.Z);if(Solid(r,.3f))r=q;
+  if(Indoor){float cx=CX+(leg==0?0:24),hw=leg==0?6.2f:5.2f;r=P(Limit(r.X,cx-hw,cx+hw),Limit(r.Z,415.8f,424.2f));}
+  else r=P(Limit(r.X,CX-58,CX+58),Limit(r.Z,-38.6f,58));
+  return r;
+ }
  public string Ending=>new[]{"A table for one","The second crossing","A light in the pass","The long table"}[aid];
  public string Ferry=> (aid&1)!=0?"Mira: Your second boat brought the mill families home.":"Mira: The mill families spent the night on the far bank.";
  public string Shelter=> (aid&2)!=0?"Kael: Your shelter kept the night crew warm.":"Kael: We took turns keeping watch in the cold.";
@@ -174,34 +301,36 @@ public class Hunt {
  public V mission;
  public bool Endless=>mode==5;
  public bool Cabin=>story&&(chapter<3||chapter>=14&&page!=Page.Won);
- public bool TaskOnly=>story&&chapter!=4&&chapter!=9&&chapter!=12;
- public bool Talking=>story&&page==Page.Play&&!showMap&&TaskOnly&&!Cabin&&chapter!=11&&Distance<=2;
- public string Speaker=>Market?"Bram":chapter==8?"Mira":chapter==10?"Nara":"Kael";
- public string Detail=>chapter==3?"Kael joins your crew":chapter==5?"3 packs for the shelter":chapter==6?"Payment   +450":chapter==7?(boots?"Boots equipped":"Cost   200 coins"):chapter==8?"Hand over the medical bag":chapter==10?"Payment   +500":"Payment   +700";
+ public bool TaskOnly=>story&&chapter!=4&&chapter!=9&&chapter!=12||trip&&!TripHunt;
+ public bool Talking=>(story&&!Cabin&&chapter!=11||trip&&!Driving&&leg<Legs)&&page==Page.Play&&!showMap&&TaskOnly&&Distance<=2;
+ public string Speaker=>trip?TripSpeakers[Math.Min(leg,Legs)]:Market?"Bram":chapter==8?"Mira":chapter==10?"Nara":"Kael";
+ public string Detail=>trip?TripDetails[Math.Min(leg,Legs)]:chapter==3?"Kael joins your crew":chapter==5?"3 packs for the shelter":chapter==6?"Payment   +450":chapter==7?(boots?"Boots equipped":"Cost   200 coins"):chapter==8?"Hand over the medical bag":chapter==10?"Payment   +500":"Payment   +700";
  public bool Market=>story&&chapter>=5&&chapter<=7;
  public int meat;
  public bool boots;
  public int Available=>Math.Max(0,coins-(chapter==7&&!boots?200:0));
- public int Cargo=>chapter==5?3:chapter==10?5:chapter==13?7:0;
- public string Package=>Market?"Bram's provisions":chapter==3?"Kael   /   Trail guide":chapter==8?"Mira   /   Medic":chapter==10?"Nara   /   Ferryman":chapter==13?"Kael   /   Caravan":"After the flood";
- public int Quota=>Endless?int.MaxValue:3+2*mode;
+ public int Cargo=>trip?(leg==7?3:0):chapter==5?3:chapter==10?5:chapter==13?7:0;
+ public string Package=>trip?"Shikar night":Market?"Bram's provisions":chapter==3?"Kael   /   Trail guide":chapter==8?"Mira   /   Medic":chapter==10?"Nara   /   Ferryman":chapter==13?"Kael   /   Caravan":"After the flood";
+ public int Quota=>Endless?int.MaxValue:trip?(leg==8?2:3):3+2*mode;
  public float Heat=>Endless?score/(12f+score):0;
  public int Damage=>Endless?5+score:mode>2?20+(mode-2)*4:damage[mode];
  public string Progress=>Endless?"Kills  "+score+"   /   Tier "+(score+1):"Hunt quota    "+score+" / "+Quota;
- public string Objective=>new[]{"Answer the radio","Pack medicine","Leave the lodge","Meet Kael on the trail","Gather three meat packs","Deliver 3 meat packs to Bram","Collect 450 coins","Buy trail boots   /   200 coins","Find Mira at Mist River","Gather five meat packs","Bring 5 packs to Nara","Light the camp beacon","Gather seven meat packs","Deliver 7 packs to Kael","Call Mira from home","The valley reunited"}[chapter].Replace("Buy trail boots   /   200 coins",boots?"Check your trail boots":"Buy trail boots   /   200 coins");
- public string Line=>new[]{"Six families are stranded. Your sister calls.","Mira: Bring Dad's medical bag to the river.","Kael is waiting beyond the tree line.","Kael: Your father kept a seat for every traveller.","Bring the meat to Bram's provisions stall.","Bram: Your dad opened this shop in the last flood.","Bram: Take your pay. You'll need boots upriver.",boots?"Bram: Your boots are ready. Find Mira.":"Trail boots reduce sprint drain by one third.","Mira: The medicine! Now we can move the sick.","The rescue boat needs food for the crossing.","One boat takes the sick. A second can bring the families.","Light the beacon so Nara can find the landing.","Prepare provisions for the winter caravan.","The pass is freezing. Your fee could shelter the crew.","Mira is calling. Who made it back for supper?","The bridge is open. Everyone made it home."}[chapter];
+ public string Objective=>trip?TripObjective(leg):new[]{"Answer the radio","Pack medicine","Leave the lodge","Meet Kael on the trail","Gather three meat packs","Deliver 3 meat packs to Bram","Collect 450 coins","Buy trail boots   /   200 coins","Find Mira at Mist River","Gather five meat packs","Bring 5 packs to Nara","Light the camp beacon","Gather seven meat packs","Deliver 7 packs to Kael","Call Mira from home","The valley reunited"}[chapter].Replace("Buy trail boots   /   200 coins",boots?"Check your trail boots":"Buy trail boots   /   200 coins");
+ public string Line=>trip?(Talking&&TripTalks[Math.Min(leg,Legs)]!=""?TripTalks[Math.Min(leg,Legs)]:TripBrief):new[]{"Six families are stranded. Your sister calls.","Mira: Bring Dad's medical bag to the river.","Kael is waiting beyond the tree line.","Kael: Your father kept a seat for every traveller.","Bring the meat to Bram's provisions stall.","Bram: Your dad opened this shop in the last flood.","Bram: Take your pay. You'll need boots upriver.",boots?"Bram: Your boots are ready. Find Mira.":"Trail boots reduce sprint drain by one third.","Mira: The medicine! Now we can move the sick.","The rescue boat needs food for the crossing.","One boat takes the sick. A second can bring the families.","Light the beacon so Nara can find the landing.","Prepare provisions for the winter caravan.","The pass is freezing. Your fee could shelter the crew.","Mira is calling. Who made it back for supper?","The bridge is open. Everyone made it home."}[chapter];
  public float Distance=>(hero.p-mission).Length();
  public void ContinueStory(){
   if(chapter>=15){chapter=0;meat=0;aid=0;}
-  story=true;
+  story=true;trip=false;
   map=chapter<8?0:chapter<11?1:chapter<14?2:0;
   if(!TaskOnly)meat=0;
   regions|=1<<map;
-  Begin(map);save();
+  Begin(map);SyncTripProps();save();
  }
- public void Retry(){if(story)ContinueStory();else Start(mode);}
+ public void Proceed(){if(trip)ContinueTrip();else ContinueStory();}
+ public void Retry(){if(trip)ContinueTrip();else if(story)ContinueStory();else Start(mode);}
  public void Interact(){
   if(page!=Page.Play||showMap)return;
+  if(trip){TripInteract();return;}
   if(!story||(!Cabin&&!TaskOnly)){Collect();return;}
   if(Distance>2){Tell("Move closer to the gold marker");return;}
   if(Cargo>0&&meat<Cargo){Tell("Missing provisions");return;}
@@ -244,7 +373,7 @@ public class Hunt {
   heal=Math.Min(5,100-hero.hp);hero.hp+=heal;best=Math.Max(earned,best);sound("reward");save();
  }
  public int Goal=>Cabin||TaskOnly?0:Endless?7:Math.Min(7,Quota);
- public int Guards=>Cabin||TaskOnly?0:Endless?4:Math.Min(5,3+mode);
+ public int Guards=>Cabin||TaskOnly?0:trip?(leg==4?2:0):Endless?4:Math.Min(5,3+mode);
  public float Range=>Endless?3+5*Heat:range[Math.Min(mode,2)];
  public string Mode=>new[]{"Easy","Medium","Hard","Expert","Master","Endless"}[mode];
  public float time,lift,vy,yaw,pitch,flash,hit,step;
@@ -263,7 +392,7 @@ public class Hunt {
   props.Add(new Prop(2,P(-22,-14),1.2f,.83f));
   Start(0);page=Page.Menu;
  }
- public void Start(int level){story=false;Begin(level);}
+ public void Start(int level){story=trip=false;Begin(level);SyncTripProps();}
  void Begin(int level){
   tracks.Clear();keepers=trophies=clean=points=0;arrows=12;stamina=100;fatigued=false;bow=true;if((owned&gun)==0)gun=0;
   grace=steady=suspicion=callDelay=noticeTime=shotTime=pressure=noise=0;covered=aiming=crouch=showMap=false;
@@ -353,7 +482,7 @@ public class Hunt {
   int extra=precise?75:0;
   int award=(a.type==1?100:150)+extra+(bow?(int)dist*2:45);points+=award;bank+=award;
   records[map]=Math.Max(points,records[map]);
-  if(story)meat++;
+  if(story||trip)meat++;
   kills++;score++;Reward(a.type);sound(a.type==1?"call":"grunt");
   if(precise){earned+=50;bonus+=50;coins+=50;best=Math.Max(best,earned);save();}
   Tell(Quality+"    /    "+(precise?"Precision bonus":"Trophy nearby"),1.75f);
@@ -362,14 +491,20 @@ public class Hunt {
    if(Endless){endlessBest=Math.Max(endlessBest,score);if(score%10==0){wins++;if(skin==1)sound("sheru");}}
    Claim(a);Replace(a);Tell(Endless?"Tier "+(score+1)+"    /    Difficulty increased":"Fresh tracks in the valley");return;
   }
-  if(score==Quota){wins++;chapters|=1<<map;Claim(a);page=Page.Won;sound("win");if(skin==1)sound("sheru");if(story){chapter++;save();}}
+  if(score==Quota){wins++;chapters|=1<<map;Claim(a);page=Page.Won;sound("win");if(skin==1)sound("sheru");if(story){chapter++;save();}if(trip){leg++;save();}}
  }
  public void Tick(float dt,float x,float z,bool run,bool jump,bool attack){
   if(page==Page.Menu||page==Page.Heroes||page==Page.Modes){time+=dt;return;}if(page==Page.Won){foreach(var a in actors)if(a.hp<=0)a.dead+=dt;return;}if(page==Page.Fallen){hero.dead+=dt;if(hero.dead>=2)page=Page.Lost;return;}
   if(page!=Page.Play||showMap)return;
   dt=Min(.05f,dt);time+=dt;rewardTime=Max(0,rewardTime-dt);flash=Max(0,flash-dt);hit=Max(0,hit-dt);
   protect=Max(0,protect-dt);
-  if(!Cabin&&partner>=3&&skin!=partner){
+  if(Driving){
+   ride+=dt;hero.speed=0;hero.gait=0;noticeTime=Max(0,noticeTime-dt);
+   if(ride>=RideTime)FinishRide();
+   return;
+  }
+  if(trip&&leg==6&&(rescue-=dt)<=0){rescue=0;page=Page.Lost;sound("loss");return;}
+  if(!Cabin&&!trip&&partner>=3&&skin!=partner){
    escort.avatar=partner;
    V aim=hero.p+Forward(yaw-1.57f)*1.65f+Forward(yaw)*.62f;
    V delta=aim-escort.p;float len=delta.Length();
@@ -409,6 +544,12 @@ public class Hunt {
    float mx=pos.Z<1.25f?4.09f:4.66f;
    hero.p=new V(Limit(pos.X,-mx,mx),25,Limit(pos.Z,-3.6f,Abs(pos.X)>1.92f?2.22f:4.15f));
    hero.cycle+=dt*hero.speed*2.35f;return;
+  }
+  if(OnCampus){
+   hero.p=Slide(hero.p,d*pace*dt);
+   hero.cycle+=dt*hero.speed*2.35f;
+   if(lift==0&&hero.speed>0&&(step-=dt)<=0){sound(((int)(time*5)%2)==0?"fx0":"fx1");step=run?.245f:.39f;}
+   return;
   }
   hero.p=Move(hero.p,d*pace*dt,lift);
   if(Market&&Abs(hero.p.X-mission.X)<2.45f&&hero.p.Z>mission.Z+.54f&&hero.p.Z<mission.Z+4.2f)hero.p.Z=mission.Z+.54f;
@@ -471,7 +612,7 @@ public class Hunt {
      if(a.wind<=0){
       if(grace<=0&&dist<=Range&&lift<1.05f&&!Blocked(hero.p,a.p)){
        grace=1.55f;
-       if(partner>=3&&partner!=skin&&protect<=0&&(escort.p-hero.p).Length()<4){
+       if(!trip&&partner>=3&&partner!=skin&&protect<=0&&(escort.p-hero.p).Length()<4){
         protect=15;Tell(Names[partner]+" blocked the hit");sound("reward");continue;
        }
        hero.hp=Math.Max(0,hero.hp-Damage);flash=.38f;sound("fx2");

@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.0
+- New second story, **One Night Out**, in 12 steps. It starts in a classroom at COMSATS Wah after the last class and goes to the faculty room, the evening campus and Bilal's car. Then a drive into the jungle, a hunt, a medical emergency at the river, a barbecue with the teachers, a night watch, the tents, a sunrise drive home and goodbyes on campus.
+- New place, COMSATS Wah campus at dusk and at sunrise: academic block, red brick block, main gate, lamps, car park, classroom and faculty room.
+- New characters in shalwar kameez: Hamza, Bilal, Ayesha, Sir Tariq and Ma'am Sana. You play as a student in this story.
+- New night lighting: starry sky, moon, glowing windows and lamps, and firelight at camp.
+- The rules tests now also play through the whole new story: 1054 of 1054 pass. Results for the old hunts are unchanged.
+
 ## v1.3.0
 - Smoother animation everywhere: the player's walk, run and stop, aiming with the bow and crouching all ease in and out instead of snapping.
 - Animals and guards get the same easing, and their drawn heading turns smoothly.

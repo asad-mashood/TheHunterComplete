@@ -128,6 +128,14 @@ public abstract class Interface {
    eye=focus+front*(g.Market?3.72f:3.06f)+P(front.Z,-front.X)*.44f+V.UnitY*1.82f;
    look=focus+V.UnitY*1.31f;return;
   }
+  if(g.page==Page.Finale&&g.trip){eye=Uni(-5,13.2f)+V.UnitY*2.1f;look=Uni(-1.4f,20.3f)+V.UnitY*1.3f;return;}
+  if(g.Driving){
+   V car=g.CarAt(out float heading);V ahead=Forward(heading);
+   V want=car-ahead*8.4f+P(ahead.Z,-ahead.X)*1.3f+V.UnitY*3.2f;
+   float dt0=Min(.1f,Max(0,clock-lastClock));lastClock=clock;
+   eye=(eye-want).Length()>14?want:eye+(want-eye)*(1-Exp(-4*dt0));
+   look=car+ahead*3.6f+V.UnitY*.95f;camDist=0;return;
+  }
   if(g.page==Page.Finale){eye=new V(.82f,27.4f,-5.25f);look=new V(.82f,25.65f,1.14f);return;}
   if(g.Cabin){eye=new V(0,30.1f,-9.4f);look=new V(0,26.17f,1.24f);return;}
   if(g.page==Page.Heroes){
@@ -136,8 +144,10 @@ public abstract class Interface {
   if(Main){eye=P(-21.6f+.38f*Sin(clock*.22f),-9)+V.UnitY*1.23f;look=P(-17,-4.6f)+V.UnitY*(.94f+.05f*Sin(clock*.4f));return;}
   look=g.hero.p+V.UnitY*(1.47f+g.lift*.72f);
   float view=g.yaw+orbit;V back=-Forward(view)*Cos(g.pitch)+V.UnitY*Sin(g.pitch);
-  float d=4.85f;
-  foreach(var o in g.props){
+  float d=g.Indoor?3.3f:4.85f;
+  if(g.trip&&g.OnCampus){
+   for(float t=.4f;t<d;t+=.15f)if(g.Solid(look+back*t,.12f)){d=Max(1.05f,t-.3f);break;}
+  }else foreach(var o in g.props){
    if(o.height<2)continue;
    V v=o.p-g.hero.p;
    float t=V.Dot(v,-Forward(view));
@@ -183,6 +193,11 @@ public abstract class Interface {
   if(Pair("Field journal",288,true)){book=0;Visit(Page.Journal);}
   Text("Change hunter   [C]",80,349,19,sage);
   Text(g.coins+" coins",312,349,19,sage);
+  Box(754,196,453,200,dark,.93f);Box(754,196,453,4,gold);
+  Text("One night out",775,209,36,gold);
+  Text(g.leg>=Legs||g.tripDone&&g.leg==0?"Story complete   /   Replay the night":g.leg==0?"New story   /   A shikar after the last class":"Story   /   "+TripObjective(g.leg),775,258,21,white);
+  if(Button(g.leg==0&&!g.tripDone?"Start new story":g.leg>=Legs||g.leg==0?"Replay story":"Continue story",296,true,774,414,50,24))g.ContinueTrip();
+  Text("Campus to camp    /    COMSATS Wah",776,358,19,sage);
   Box(754,416,453,231,dark,.93f);
   Text("After the flood",775,430,36,gold);
   Text(g.chapter==15?"Valley restored   /   Replay campaign":"Story   /   "+g.Objective,775,479,21,white);
@@ -324,7 +339,7 @@ public abstract class Interface {
  }
  void End(bool pause){
   if(pause){
-   Heading("Paused",g.MapName+"     /     "+g.Mode+"     /     "+Clock);
+   Heading("Paused",g.Place+"     /     "+(g.trip?"One night out":g.Mode)+"     /     "+Clock);
    Label("Animals hunted",g.Endless?g.score+"   Best "+g.endlessBest:g.score+" / "+g.Quota,240);
    Label("Round score",g.points+" points",285);
    Label("Hunter",g.HeroName,330,gold);
@@ -332,13 +347,13 @@ public abstract class Interface {
    if(Pair("Change hunter",405,true))g.Cycle();
    if(Pair("Home",470))g.Home();
    if(Pair("Settings",470,true))Visit(Page.Settings,Page.Pause);
-   if(g.story){if(Pair("Checkpoint",535))g.ContinueStory();}else if(Pair("Change map",535))Visit(Page.Maps,Page.Pause);
+   if(g.Campaign){if(Pair("Checkpoint",535))g.Proceed();}else if(Pair("Change map",535))Visit(Page.Maps,Page.Pause);
    if(Pair("Controls",535,true))Visit(Page.Controls,Page.Pause);
    if(Button("B    /    Inventory     "+g.coins+" coins",598,true,78,450,46,24))ShopOpen();
    return;
   }
   bool won=g.page==Page.Won;
-  Heading(won?"Level complete":"Hunt over",g.MapName+"    /    "+g.Mode+"    /    "+Clock);
+  Heading(won?"Level complete":g.trip&&g.leg==6?"Too late":"Hunt over",g.Place+"    /    "+(g.trip?"One night out":g.Mode)+"    /    "+Clock);
   Label("Animals hunted",g.Endless?g.score+"   Best "+g.endlessBest:g.score+" / "+g.Quota,217);
   Label("Keepers defeated",g.keepers.ToString(),259);
   Label("Score",g.points+" points",301,gold);
@@ -348,10 +363,10 @@ public abstract class Interface {
    Text("Sheru Bhai",656,575,21,gold);
    Text("Billion, trillion, shrillin, zrllin dollar... Level done!",656,605,23,white);
   }
-  if(g.story){
-   Text(won?"Checkpoint saved":"Try again from the last checkpoint",80,402,27,gold);
+  if(g.Campaign){
+   Text(won?"Checkpoint saved":g.trip&&g.leg==6?"Hamza needed help sooner. Try again.":"Try again from the last checkpoint",80,402,27,gold);
    Text(g.Line,80,448,20,white);
-   if(Button(won?"Continue story":"Retry mission",506,true))g.ContinueStory();
+   if(Button(won?"Continue story":"Retry mission",506,true))g.Proceed();
    if(Button("Main menu",575))g.Home();
    return;
   }
@@ -476,6 +491,19 @@ public abstract class Interface {
    Text("Move away to leave    /    Click or press E    /    P   Pause",286,644,16,sage);
    return;
   }
+  if(g.trip&&(g.OnCampus||g.Driving)){
+   Box(28,24,640,106,dark,.94f);Box(28,24,5,106,gold);
+   Text(g.Place+"    /    "+g.Objective,46,35,27,gold);
+   Text(g.Line,46,79,20,white);
+   Box(325,631,630,57,dark,.95f);
+   string tip=g.Driving?"E    Skip the drive":g.Distance<=2?"E     /     "+g.Objective:
+    "WASD   Walk    /    Shift   Run    /    "+Direction(Bearing(g.mission-g.hero.p))+"   "+(int)Math.Ceiling(g.Distance)+" m to the gold marker";
+   Text(tip,346,646,g.Driving||g.Distance<=2?22:19,gold);
+   if(g.Driving)Bar(325,624,630*Limit(g.ride/RideTime,0,1),5,1,gold);
+   if(g.noticeTime>0&&!string.IsNullOrWhiteSpace(g.notice)){Box(368,566,571,49,dark,.94f);Text(g.notice,389,576,22,mint);}
+   if(Button("Pause",26,false,1095,151,49,22))g.page=Page.Pause;
+   return;
+  }
   if(g.Cabin){
    Box(28,24,626,106,dark,.94f);
    Text("Home    /    "+g.Objective,46,35,29,gold);
@@ -486,9 +514,10 @@ public abstract class Interface {
    return;
   }
   if(g.showMap){Map();return;}
-  if(g.story){
+  if(g.Campaign){
    Box(26,149,471,97,dark,.92f);
-   Text(g.chapter.ToString("00")+"    "+g.Objective,42,158,23,gold);
+   Text((g.trip?g.leg+1:g.chapter).ToString("00")+"    "+g.Objective,42,158,23,gold);
+   if(g.trip&&g.leg==6){Box(392,149,105,38,0xbd3f23);Text((int)Math.Ceiling(g.rescue)+" s",410,154,26,white);}
    Text(g.Line,42,190,18,white);
    Box(26,249,471,41,dark,.94f);
    Text(g.Package+"    /    Meat "+g.meat+"    /    "+g.coins+" coins",42,257,20,mint);
@@ -516,7 +545,7 @@ public abstract class Interface {
   Text(g.suspicion<35?"Low":g.suspicion<70?"Rising":"High",684,32,22,alert);
   Bar(531,65,218,7,g.suspicion*.01f,alert);
   Box(976,24,278,105,dark,.92f);
-  Text(g.MapName+"   /   "+g.Mode,992,33,21,white);Text(Clock,1188,33,20,sage);
+  Text(g.Place+"   /   "+(g.trip?"Shikar":g.Mode),992,33,21,white);Text(Clock,1188,33,20,sage);
   Text(g.TaskOnly?g.Distance<=2?"Press E":"Find the marker":g.Progress,992,58,26,gold);
   Text(g.points+" pts     /     +"+g.earned+" coins",992,97,19,white);
   if(g.actors.Exists(a=>a.hp>0&&a.wind>0)){
@@ -548,6 +577,17 @@ public abstract class Interface {
   Fade();
   Box(79,53,44,4,gold);Text("K A L A     /     W I L D L A N D S",140,41,20,gold);
   switch(g.page){
+   case Page.Finale when g.trip:
+    Heading("One night out","Campus to camp    /    Story complete");
+    for(int i=0;i<3;i++)Text(TripMemories[i],80,244+40*i,20,white);
+    Text("Back at COMSATS Wah. The day is over, and the story ends here.",80,372,20,gold);
+    Box(675,506,551,163,dark,.97f);
+    Text("From your journal",701,528,25,gold);
+    Text(TripMemories[3],701,580,20,white);
+    Text("First finish awards 1,500 coins",80,416,21,mint);
+    if(Button("Return to menu",484,true))g.Home();
+    if(Button("Replay the night",554))g.ContinueTrip();
+    break;
    case Page.Finale:
     Heading(g.Ending,"After the flood    /    Campaign complete");
     Box(675,506,551,163,dark,.97f);

@@ -24,21 +24,40 @@ SubShader {
  sampler2D _LeafFloor, _Footpath, _BarkTex;
  float _Habitat;
  float _Portrait;
+ float4 _Fire;
  float hash(float2 p){float3 q=frac(p.xyx*.1031); q+=dot(q,q.yzx+33.33);return frac((q.x+q.y)*q.z);}
  float noise(float2 p){
   float2 a=floor(p),b=frac(p);b=b*b*(3-2*b);
   return lerp(lerp(hash(a),hash(a+float2(1,0)),b.x),lerp(hash(a+float2(0,1)),hash(a+1),b.x),b.y);
+ }
+ float3 Out(float3 c){
+  #ifndef UNITY_COLORSPACE_GAMMA
+  c=GammaToLinearSpace(c);
+  #endif
+  return c;
  }
  float4 frag(v2f i):SV_Target{
   float3 p=i.world;float2 uv=p.xz;float3 c=i.col.rgb;
   float3 view=p-_WorldSpaceCameraPos;
   float dist=length(view);
   float3 ray=view/max(.01,dist);
+  bool campus=p.x>300;
+  // Vertex alpha 0 marks things that give off light: lamps, lit windows, screens, the campfire.
+  if(i.col.a<.5){
+   float3 e=c*1.08;
+   if(_Habitat>2.5&&_Habitat<4.5)e=lerp(e,float3(.1,.12,.22),(1-exp(-max(0,dist-30)*.012))*.5);
+   return float4(Out(e),1);
+  }
+  // Classroom and faculty room: even tube-light, no sun or fog.
+  if(campus&&p.z>300){
+   c*=float3(.98,.99,1.03)*(.95+.07*saturate(p.y/3.4))*1.04;
+   return float4(Out(saturate((c-.32)*1.05+.32)),1);
+  }
   float n=noise(uv*.54);
   float scatter=noise(uv*3.25);
   float glow=pow(saturate(dot(ray,normalize(float3(.61,.29,.75)))),9);
   float shade=SHADOW_ATTENUATION(i);
-  if(abs(p.y)<.0002 && p.x>=-44){
+  if(abs(p.y)<.0002 && p.x>=-44 && !campus){
    float trail=abs(p.x+12-.7*p.z+1.55*sin(p.z*.31))+.78*(n-.5)+.5*(scatter-.5);
    float path=(1-smoothstep(1.1,2.25,trail))*(1-smoothstep(9,16,p.z));
    path=max(path,1-smoothstep(8,11,length(uv-float2(30,-13))+n));
@@ -61,7 +80,7 @@ SubShader {
    c=lerp(c,float3(.53,.76,.78),fres*.84);
    c+=.36*smoothstep(.75,.95,v*ripple+.24*glow);
   }
-  if(p.y>.2 && p.y<17 && dist>3.4 && c.r>c.g*1.18 && c.g>c.b*1.12 && c.r<.62){
+  if(!campus && p.y>.2 && p.y<17 && dist>3.4 && c.r>c.g*1.18 && c.g>c.b*1.12 && c.r<.62){
    float3 bark=tex2D(_BarkTex,float2((p.x+p.z)*.56,p.y*.31)).rgb;
    c=lerp(c,bark*float3(1.05,.94,.86),.47);
   }
@@ -86,9 +105,33 @@ SubShader {
    haze=float3(.55,.73,.76);fog=saturate(1.4*fog);
    c*=float3(.74,.91,1.14);glow*=.18;
   }
-  if(_Habitat>1.5){
+  if(_Habitat>1.5&&_Habitat<2.5){
    haze=float3(.97,.53,.32);c*=float3(1.15,.83,.77);
    c+=float3(.08,.02,.06)*(1-sun);
+  }
+  if(_Habitat>2.5&&_Habitat<3.5){
+   // campus at dusk: deep blue, warm pools under the path lamps and by the entrance
+   haze=float3(.09,.11,.21);fog*=.6;glow=0;
+   c*=float3(.52,.58,.86);
+   if(campus){
+    float lz=clamp(round((p.z+34)/10)*10-34,-34,14);
+    float pool=saturate(1-length(float2(abs(p.x-400)-4.2,p.z-lz))/6.5);
+    pool*=pool*saturate(1-p.y*.16);
+    float hall=saturate(1-length(float2(p.x-400,(p.z-21)*1.4))/9);
+    c*=1+float3(1.5,1.2,.75)*pool+float3(1.1,.8,.45)*hall*hall;
+   }
+  }
+  if(_Habitat>3.5&&_Habitat<4.5){
+   haze=float3(.04,.055,.11);fog=saturate(fog*1.1);glow=0;
+   c*=float3(.42,.5,.78);
+  }
+  if(_Habitat>4.5){
+   haze=float3(.95,.76,.66);c*=float3(1.06,.94,.9);glow*=.6;
+  }
+  if(_Fire.w>0){
+   float fl=saturate(1-length(p-_Fire.xyz)/11);fl*=fl*_Fire.w;
+   c*=1+float3(2.6,1.35,.5)*fl;c+=float3(.12,.05,.01)*fl;
+   fog*=1-fl*.8;
   }
   if(p.y>23 && abs(p.x)<21 && abs(p.z)<13){
    float lamp=saturate(1-length(float3(abs(p.x)-1.5,p.y-27.56,p.z-4.61))*.23);
@@ -100,11 +143,8 @@ SubShader {
   c+=float3(.18,.125,.055)*fog*glow*noise((p.xz-p.y*.45)*.48);
   c=saturate((c-.32)*1.045+.32);
   c+=float3(1,.68,.28)*glow*(.12+.25*fog);
-  c=lerp(c,float3(1,.92,.72),smoothstep(52,100,dist)*.77);
-  #ifndef UNITY_COLORSPACE_GAMMA
-  c=GammaToLinearSpace(c);
-  #endif
-  return float4(c,1);
+  c=lerp(c,_Habitat>2.5?haze:float3(1,.92,.72),smoothstep(52,100,dist)*.77);
+  return float4(Out(c),1);
  }
  ENDCG
  }

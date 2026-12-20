@@ -24,7 +24,7 @@ public class HunterGame : MonoBehaviour {
   public override void Box(float x,float y,float w,float h,int c,float alpha=1){
    Color col=ColorOf(c);col.a=alpha;GUI.color=col;GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture);GUI.color=Color.white;
   }
-  // One cached style per font size: the old code allocated a new GUIStyle for every label, every frame.
+  // Reuse one style per font size instead of making a new one for every label.
   readonly Dictionary<int,GUIStyle> styles=new Dictionary<int,GUIStyle>();
   public override void Text(string s,float x,float y,int size,int c){
    int px=Mathf.Max(19,size);
@@ -111,8 +111,8 @@ public class HunterGame : MonoBehaviour {
   live=new Mesh[16];
   for(int j=0;j<16;j++){live[j]=new Mesh();live[j].MarkDynamic();}
  }
- // PlayerPrefs.Save() writes to the registry and stalls a frame. Values are set immediately;
- // the disk write is deferred until a calm moment (menus, pause) or at most every few seconds.
+ // PlayerPrefs.Save() hits the registry and can hitch a frame, so values are set right away
+ // but only written to disk in menus/pause, or every 8s while playing.
  bool saveDirty;float saveTimer;
  void FlushSave(){if(!saveDirty)return;saveDirty=false;saveTimer=0;PlayerPrefs.Save();}
  void OnApplicationQuit(){FlushSave();}
@@ -170,7 +170,7 @@ public class HunterGame : MonoBehaviour {
  Actor aimTarget;
  void Reticle(Hunt g,float scale){
   if(!ui.Playing||g.showMap||g.Cabin||g.TaskOnly)return;
-  var target=aimTarget; // computed once per frame in Update, not once per IMGUI event
+  var target=aimTarget; // worked out once per frame in Update
   var mark=target==null?g.hero.p+Hunt.Forward(g.yaw)*14+V.UnitY*1.06f:target.p+V.UnitY*(target.species==1?.34f:target.type==2?.76f:1.17f);
   var screen=cam.WorldToViewportPoint(Vec(mark));screen.x*=Screen.width;screen.y*=Screen.height;
   float x=(screen.x-Screen.width/2f)/scale+640,y=(Screen.height/2f-screen.y)/scale+360;
@@ -194,7 +194,7 @@ public class HunterGame : MonoBehaviour {
   return mesh;
  }
  List<Vector3> pos=new List<Vector3>();List<Color32> colors=new List<Color32>();
- int[] identity=new int[0]; // 0,1,2,... grown on demand and reused, instead of rebuilding an index list per mesh per frame
+ int[] identity=new int[0]; // 0,1,2,... reused for every mesh upload
  void Upload(Mesh mesh,Shape s){
   int n=s.pts.Count;
   pos.Clear();colors.Clear();
@@ -205,7 +205,7 @@ public class HunterGame : MonoBehaviour {
  }
  void Awake(){
   characterLight=new MaterialPropertyBlock();
-  // Match the monitor's refresh rate with vsync (smooth, no tearing) instead of a fixed 75 fps cap.
+  // vsync to the monitor instead of a hard 75 fps cap
   Application.targetFrameRate=-1;
   QualitySettings.vSyncCount=1;QualitySettings.antiAliasing=4;
   QualitySettings.shadows=ShadowQuality.All;QualitySettings.shadowDistance=48;
@@ -359,8 +359,8 @@ public class HunterGame : MonoBehaviour {
  }
  bool Held(KeyCode key)=>Input.GetKey(key);
  void OnGUI(){
-  // IMGUI calls OnGUI for Layout, Repaint, mouse-move and key events. All drawing happens on Repaint and
-  // buttons only need the left mouse press, so every other pass was pure wasted CPU.
+  // OnGUI fires for Layout, mouse-move and key events too. Drawing only happens on Repaint
+  // and buttons only care about a left click, so skip the rest.
   var e=Event.current;
   if(e.type!=EventType.Repaint&&!(e.type==EventType.MouseDown&&e.button==0))return;
   float s=Mathf.Min(Screen.width/1280f,Screen.height/720f);

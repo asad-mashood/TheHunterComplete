@@ -98,7 +98,11 @@ public class Hunt {
  public V shotFrom,shotTo;
  public List<Track> tracks=new List<Track>();
  public string MapName=>Cabin?"Home":map==1?"Mist River":map==2?"Ember Camp":"The Edge";
- public bool ready=>hero.cool<=0&&(!bow||steady>=.42f||Target()==null||(Target().p-hero.p).Length()<=10)&&(!bow||gun>0||arrows+spares>0)&&stamina>=(gun==8?10:gun>0?16:bow?8:4);
+ public bool ready{get{
+  if(hero.cool>0)return false;
+  if(bow&&steady<.42f){var t=Target();if(t!=null&&(t.p-hero.p).Length()>10)return false;}
+  return(!bow||gun>0||arrows+spares>0)&&stamina>=(gun==8?10:gun>0?16:bow?8:4);
+ }}
  public bool canCollect=>Trophy()!=null;
  public Action<string,V> spatial=(name,p)=>{};
  public void Home(){Start(mode);page=Page.Menu;}

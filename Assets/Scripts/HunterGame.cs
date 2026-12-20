@@ -24,8 +24,14 @@ public class HunterGame : MonoBehaviour {
   public override void Box(float x,float y,float w,float h,int c,float alpha=1){
    Color col=ColorOf(c);col.a=alpha;GUI.color=col;GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture);GUI.color=Color.white;
   }
+  // One cached style per font size: the old code allocated a new GUIStyle for every label, every frame.
+  readonly Dictionary<int,GUIStyle> styles=new Dictionary<int,GUIStyle>();
   public override void Text(string s,float x,float y,int size,int c){
-   var style=new GUIStyle(){font=font,fontSize=Mathf.Max(19,size),alignment=TextAnchor.MiddleLeft};
+   int px=Mathf.Max(19,size);
+   if(!styles.TryGetValue(px,out var style)){
+    style=new GUIStyle(){font=font,fontSize=px,alignment=TextAnchor.MiddleLeft};
+    styles[px]=style;
+   }
    style.normal.textColor=ColorOf(c);GUI.Label(new Rect(x,y,550,size*1.22f),s,style);
   }
  }
@@ -88,6 +94,7 @@ public class HunterGame : MonoBehaviour {
   ui.quality=Mathf.Clamp(PlayerPrefs.GetInt("ValleyGraphics",SystemInfo.graphicsMemorySize>=8000?2:1),0,2);
   ui.SetQuality=ApplyDisplay;
   g.save=()=>{
+   saveDirty=true;
    PlayerPrefs.SetInt("ValleyAid",g.aid);PlayerPrefs.SetInt("ControlHints",ui.hints?1:0);PlayerPrefs.SetInt("ValleyGraphics",ui.quality);
    PlayerPrefs.SetInt("MarketStep",g.chapter);PlayerPrefs.SetInt("Cargo",g.meat);PlayerPrefs.SetInt("TrailBoots",g.boots?1:0);PlayerPrefs.SetInt("LongestRun",g.endlessBest);PlayerPrefs.SetInt("ValleyRestored",g.finished?1:0);
    PlayerPrefs.SetInt("WildKills",g.kills);PlayerPrefs.SetInt("ValleyWins",g.wins);
@@ -98,19 +105,28 @@ public class HunterGame : MonoBehaviour {
    PlayerPrefs.SetInt("Points",g.bank);PlayerPrefs.SetInt("Gear",g.owned);PlayerPrefs.SetInt("Spares",g.spares);PlayerPrefs.SetInt("Tracker",g.tracker?1:0);PlayerPrefs.SetInt("Muted",ui.muted?1:0);PlayerPrefs.SetInt("Master",g.volume);
    PlayerPrefs.SetInt("Sensitivity",g.sensitivity);PlayerPrefs.SetInt("Guide",g.guide?1:0);
    PlayerPrefs.SetInt("Calm",g.calm?1:0);PlayerPrefs.SetInt("Habitat",g.map);PlayerPrefs.SetInt("Trophies",g.totalTrophies);
-   PlayerPrefs.SetInt("Roster",g.skin);PlayerPrefs.SetInt("Wallet",g.coins);PlayerPrefs.SetInt("Record",g.best);PlayerPrefs.Save();};
-  g.Start(0);g.page=Page.Menu;if(starter)g.save();
+   PlayerPrefs.SetInt("Roster",g.skin);PlayerPrefs.SetInt("Wallet",g.coins);PlayerPrefs.SetInt("Record",g.best);};
+  g.Start(0);g.page=Page.Menu;if(starter){g.save();FlushSave();}
   partnerMesh=Instantiate(hunters[0],hunters[0].transform.parent);partnerMesh.name="Trail companion";
   live=new Mesh[16];
   for(int j=0;j<16;j++){live[j]=new Mesh();live[j].MarkDynamic();}
  }
+ // PlayerPrefs.Save() writes to the registry and stalls a frame. Values are set immediately;
+ // the disk write is deferred until a calm moment (menus, pause) or at most every few seconds.
+ bool saveDirty;float saveTimer;
+ void FlushSave(){if(!saveDirty)return;saveDirty=false;saveTimer=0;PlayerPrefs.Save();}
+ void OnApplicationQuit(){FlushSave();}
+ void OnApplicationPause(bool paused){if(paused)FlushSave();}
  MaterialPropertyBlock characterLight;
+ readonly Dictionary<MeshFilter,MeshRenderer> renderers=new Dictionary<MeshFilter,MeshRenderer>();
  void Pose(MeshFilter filter,int index,Actor a,bool preview=false){
-  filter.gameObject.SetActive(a!=null);
-  if(a==null)return;
+  bool on=a!=null&&!(a.hp<=0&&a.dead>3&&a.type!=0);
+  if(filter.gameObject.activeSelf!=on)filter.gameObject.SetActive(on);
+  if(!on)return;
   if(index<3){
+   if(!renderers.TryGetValue(filter,out var mr))renderers[filter]=mr=filter.GetComponent<MeshRenderer>();
    characterLight.SetFloat("_Portrait",preview?1f:0f);
-   filter.GetComponent<MeshRenderer>().SetPropertyBlock(characterLight);
+   mr.SetPropertyBlock(characterLight);
   }
   var p=a.p;float yaw=a.yaw;
   filter.transform.position=preview?new Vector3(-17.65f,0,-7.62f):Vec(p);
@@ -151,9 +167,10 @@ public class HunterGame : MonoBehaviour {
   cam.backgroundColor=region==2?new Color(1,.68f,.46f):region==1?new Color(.62f,.76f,.81f):new Color(1,.92f,.72f);
   weather.clip=plans[region]&&plans[region].weather?plans[region].weather:clips[region==1?"rain":"wind"];weather.volume=region==1?.63f:.48f;weather.Play();
  }
+ Actor aimTarget;
  void Reticle(Hunt g,float scale){
   if(!ui.Playing||g.showMap||g.Cabin||g.TaskOnly)return;
-  var target=g.Target();
+  var target=aimTarget; // computed once per frame in Update, not once per IMGUI event
   var mark=target==null?g.hero.p+Hunt.Forward(g.yaw)*14+V.UnitY*1.06f:target.p+V.UnitY*(target.species==1?.34f:target.type==2?.76f:1.17f);
   var screen=cam.WorldToViewportPoint(Vec(mark));screen.x*=Screen.width;screen.y*=Screen.height;
   float x=(screen.x-Screen.width/2f)/scale+640,y=(Screen.height/2f-screen.y)/scale+360;
@@ -176,16 +193,21 @@ public class HunterGame : MonoBehaviour {
   layer.AddComponent<MeshFilter>().sharedMesh=mesh;layer.AddComponent<MeshRenderer>().sharedMaterial=mat;
   return mesh;
  }
- List<Vector3> pos=new List<Vector3>();List<Color32> colors=new List<Color32>();List<int> indices=new List<int>();
+ List<Vector3> pos=new List<Vector3>();List<Color32> colors=new List<Color32>();
+ int[] identity=new int[0]; // 0,1,2,... grown on demand and reused, instead of rebuilding an index list per mesh per frame
  void Upload(Mesh mesh,Shape s){
-  pos.Clear();colors.Clear();indices.Clear();
-  for(int i=0;i<s.pts.Count;i++){pos.Add(Vec(s.pts[i]));colors.Add(Display.ColorOf(s.colors[i]));indices.Add(i);}
-  mesh.Clear();mesh.SetVertices(pos);mesh.SetColors(colors);mesh.SetTriangles(indices,0);
+  int n=s.pts.Count;
+  pos.Clear();colors.Clear();
+  if(pos.Capacity<n){pos.Capacity=n;colors.Capacity=n;}
+  if(identity.Length<n){int old=identity.Length;System.Array.Resize(ref identity,Mathf.Max(n,old*2));for(int i=old;i<identity.Length;i++)identity[i]=i;}
+  for(int i=0;i<n;i++){pos.Add(Vec(s.pts[i]));colors.Add(Display.ColorOf(s.colors[i]));}
+  mesh.Clear();mesh.SetVertices(pos);mesh.SetColors(colors);mesh.SetIndices(identity,0,n,MeshTopology.Triangles,0);
  }
  void Awake(){
   characterLight=new MaterialPropertyBlock();
-  Application.targetFrameRate=75;
-  QualitySettings.vSyncCount=0;QualitySettings.antiAliasing=4;
+  // Match the monitor's refresh rate with vsync (smooth, no tearing) instead of a fixed 75 fps cap.
+  Application.targetFrameRate=-1;
+  QualitySettings.vSyncCount=1;QualitySettings.antiAliasing=4;
   QualitySettings.shadows=ShadowQuality.All;QualitySettings.shadowDistance=48;
   QualitySettings.shadowResolution=ShadowResolution.High;QualitySettings.shadowCascades=2;
   var sun=sunrise;
@@ -218,7 +240,7 @@ public class HunterGame : MonoBehaviour {
   cast=new Cast(Resources.Load<TextAsset>("Stag").bytes);
 
  }
- void OnApplicationFocus(bool focus){if(!focus&&ui.Playing)ui.Escape();}
+ void OnApplicationFocus(bool focus){if(!focus){if(ui.Playing)ui.Escape();FlushSave();}}
  RenderTexture high;
  Camera output;
  void OnDestroy(){
@@ -272,6 +294,7 @@ public class HunterGame : MonoBehaviour {
   }
   if(Input.GetKeyDown(KeyCode.M)){ui.muted=!ui.muted;g.save();}
   EnvironmentPass(g);
+  if(saveDirty&&(!ui.Playing||(saveTimer+=Time.unscaledDeltaTime)>8))FlushSave();
   if(ui.Playing){
    if(Input.GetKeyDown(KeyCode.B))ui.ShopOpen();
    if(!g.Cabin&&Input.GetKeyDown(KeyCode.Tab))g.showMap=!g.showMap;
@@ -312,6 +335,7 @@ public class HunterGame : MonoBehaviour {
   float z=Axis(KeyCode.W,KeyCode.UpArrow,KeyCode.S,KeyCode.DownArrow);
   if(ui.Playing&&!g.Cabin&&!g.showMap)g.yaw+=((Input.GetKey(KeyCode.R)?1:0)-(Input.GetKey(KeyCode.Q)?1:0))*Time.deltaTime*2.35f;
   g.Tick(Time.deltaTime,x,z,Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift),Input.GetKeyDown(KeyCode.Space),(!inspect&&!pointer&&locked&&Input.GetMouseButtonDown(0))||Input.GetKeyDown(KeyCode.F));
+  aimTarget=ui.Playing&&!g.showMap&&!g.Cabin&&!g.TaskOnly?g.Target():null;
   ui.Camera(Time.time);
   if(!ui.Main&&!g.Cabin&&!g.Talking){
    var side=Hunt.Forward(g.yaw+ui.orbit+Mathf.PI*.5f)*(g.aiming?.99f:.88f);
@@ -335,9 +359,12 @@ public class HunterGame : MonoBehaviour {
  }
  bool Held(KeyCode key)=>Input.GetKey(key);
  void OnGUI(){
+  // IMGUI calls OnGUI for Layout, Repaint, mouse-move and key events. All drawing happens on Repaint and
+  // buttons only need the left mouse press, so every other pass was pure wasted CPU.
+  var e=Event.current;
+  if(e.type!=EventType.Repaint&&!(e.type==EventType.MouseDown&&e.button==0))return;
   float s=Mathf.Min(Screen.width/1280f,Screen.height/720f);
   GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1280*s)/2,(Screen.height-720*s)/2,0),Quaternion.identity,Vector3.one*s);
-  var e=Event.current;
   ui.mx=(Input.mousePosition.x-Screen.width/2f)/s+640;
   ui.my=(Screen.height/2f-Input.mousePosition.y)/s+360;ui.click=e.type==EventType.MouseDown&&e.button==0;
   Reticle(ui.g,s);ui.UI();

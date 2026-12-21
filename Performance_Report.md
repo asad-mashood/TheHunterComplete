@@ -10,7 +10,7 @@ The game worked, but it did a lot of unnecessary work every frame, and it paused
 
 I fixed that in two files (`HunterGame.cs` and a tiny bit of `Hunt.cs`). Damage, animal behaviour, the story, coins and graphics all work the same as before.
 
-> **A note on honesty:** I haven't run a profiler, so there are no "X% faster" claims here. Everything below explains *why* each change should help. The next step is to measure it in Unity.
+I didn't run a profiler, so this report doesn't give "X% faster" numbers. It explains why each change should help. Measuring it in the Unity Profiler is the next step.
 
 ---
 
@@ -167,10 +167,10 @@ The smoothed heading is visual only. The real heading that the AI uses for sight
 
 ## What still needs checking
 
-- [ ] Open the project in Unity and confirm there are no compile errors
-- [ ] Play each map and a story chapter
+- [x] Open the project in Unity and confirm there are no compile errors
+- [x] Play each map and a story chapter (see section 31 of the final report)
+- [x] Run the tests in `Tests/` (684 of 684 at the time; 1057 of 1057 since v1.4.0)
 - [ ] Try pausing, alt-tabbing and quitting right after a purchase, to confirm saves still land
-- [ ] Run the tests in `Tests/` (they need internet for NuGet; earlier result was 684 of 684 passing)
 - [ ] Use the Unity Profiler before and after to get real numbers
 
 ---

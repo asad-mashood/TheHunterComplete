@@ -193,30 +193,16 @@ A flood has cut off three camps in Kala Valley. You live in a lodge at home, you
 
 ```mermaid
 flowchart TB
-    subgraph Home
-        direction LR
-        C0[1 Answer the radio] --> C1[2 Pack medicine] --> C2[3 Leave the lodge]
-    end
-    subgraph The_Edge
-        direction LR
-        C3[4 Meet Kael] --> C4[5 Hunt: 3 meat packs] --> C5[6 Deliver to Bram]
-        C5 --> C6[7 Collect 450 coins] --> C7[8 Buy trail boots, 200 coins]
-    end
-    subgraph Mist_River
-        direction LR
-        C8[9 Find Mira] --> C9[10 Hunt: 5 meat packs] --> C10{11 Nara's offer}
-    end
-    subgraph Ember_Camp
-        direction LR
-        C11[12 Light the beacon] --> C12[13 Hunt: 7 meat packs] --> C13{14 Kael's offer}
-    end
-    C2 --> C3
-    C7 --> C8
-    C10 -->|G: fund a second boat| C11
-    C10 -->|E: keep 500 coins| C11
-    C13 -->|G: build a shelter| C14[15 Call Mira from home]
-    C13 -->|E: keep 700 coins| C14
-    C14 --> END[One of four endings]
+    A[Home<br/>1 answer the radio, 2 pack medicine, 3 leave the lodge] --> B[The Edge<br/>4 meet Kael, 5 HUNT 3 meat packs]
+    B --> C[Bram's stall at The Edge<br/>6 deliver the meat, 7 get 450 coins, 8 buy boots]
+    C --> D[Mist River<br/>9 find Mira, 10 HUNT 5 meat packs]
+    D --> E{11 Nara's offer}
+    E -->|G: fund a second boat| F
+    E -->|E: keep 500 coins| F
+    F[Ember Camp<br/>12 light the beacon, 13 HUNT 7 meat packs] --> G{14 Kael's offer}
+    G -->|G: build a shelter| H
+    G -->|E: keep 700 coins| H
+    H[Home<br/>15 call Mira] --> I([One of four endings])
 ```
 
 ### Step by step

@@ -24,4 +24,4 @@ One night out   12 stages   campus 42238 triangles, 93 solids
 The Edge       177090 terrain triangles, 18842 dynamic triangles at sample 20
 Mist River     177090 terrain triangles, 35148 dynamic triangles at sample 20
 Ember Camp     177090 terrain triangles, 39178 dynamic triangles at sample 20
-1054/1054 checks passed
+1057/1057 checks passed

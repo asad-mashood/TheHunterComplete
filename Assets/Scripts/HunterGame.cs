@@ -144,7 +144,7 @@ public class HunterGame : MonoBehaviour {
   int selected=g.skin;int oldAvatar=g.hero.avatar;
   if(roster&&ui.GuardView)g.hero.avatar=ui.PreviewSkin;
   if(roster&&ui.PreviewSkin>=0)g.skin=ui.PreviewSkin;
-  try{for(int i=0;i<3;i++)Pose(hunters[i],i,g.page!=Page.Finale&&!g.Talking&&!g.Driving&&(roster||!ui.Main)&&(g.skin>=3?0:g.skin)==i?g.hero:null,roster);}finally{g.skin=selected;g.hero.avatar=oldAvatar;}
+  try{for(int i=0;i<3;i++)Pose(hunters[i],i,g.page!=Page.Finale&&!g.Talking&&!g.Driving&&!g.Feasting&&(roster||!ui.Main)&&(g.skin>=3?0:g.skin)==i?g.hero:null,roster);}finally{g.skin=selected;g.hero.avatar=oldAvatar;}
   Pose(partnerMesh,15,!ui.Main&&!g.Talking&&!g.Cabin&&!g.trip&&g.partner>=3&&g.partner!=g.skin?g.escort:null);
   for(int i=0;i<7;i++){
    if(ui.Main&&i==0&&!roster){menuDeer??=new Actor(1,Hunt.P(-16,-6)){yaw=2.7f};Pose(animals[0],3,menuDeer);}
@@ -227,7 +227,8 @@ public class HunterGame : MonoBehaviour {
  void NightShot(Hunt g){
   if(shotClock==0){
    g.save=()=>{};
-   if(shotStage>=Hunt.Legs){g.leg=Hunt.Legs-1;g.ContinueTrip();g.hero.p=g.mission;g.Interact();}
+   if(shotStage>=20){g.leg=shotStage==20?7:9;g.ContinueTrip();g.meat=3;g.hero.p=g.mission;g.Interact();}
+   else if(shotStage>=Hunt.Legs){g.leg=Hunt.Legs-1;g.ContinueTrip();g.hero.p=g.mission;g.Interact();}
    else{
     g.leg=shotStage;g.ContinueTrip();
     if(g.TaskOnly&&!g.Driving){
@@ -408,7 +409,7 @@ public class HunterGame : MonoBehaviour {
   g.Tick(Time.deltaTime,x,z,Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift),Input.GetKeyDown(KeyCode.Space),(!inspect&&!pointer&&locked&&Input.GetMouseButtonDown(0))||Input.GetKeyDown(KeyCode.F));
   aimTarget=ui.Playing&&!g.showMap&&!g.Cabin&&!g.TaskOnly?g.Target():null;
   ui.Camera(Time.time);
-  if(!ui.Main&&!g.Cabin&&!g.Talking&&!g.Driving&&g.page!=Page.Finale){
+  if(!ui.Main&&!g.Cabin&&!g.Talking&&!g.Driving&&!g.Feasting&&g.page!=Page.Finale){
    var side=Hunt.Forward(g.yaw+ui.orbit+Mathf.PI*.5f)*(g.aiming?.99f:g.Indoor?.55f:.88f);
    var slide=(ui.eye-ui.look).Length()<2.5f?.15f:1;
    ui.eye+=side*slide;ui.look+=side*slide;

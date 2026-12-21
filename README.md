@@ -57,16 +57,16 @@ Two choices near the end decide which ending you get, so it is worth thinking ab
 
 ### Second story: One Night Out
 
-It's 5:40 PM at COMSATS Wah and the last class of the semester has just ended. Hamza wants to go on a shikar tonight. You get a teacher to come along, pile into Bilal's car and drive up into the hills. You hunt for the barbecue, handle a medical emergency, spend the night in tents and drive home at sunrise.
+It's 5:40 PM at COMSATS Wah and the last class of the semester has just ended. Hamza wants to go on a shikar tonight. You get a teacher to come along, pile into Bilal's car and drive up into the hills. You hunt for the barbecue, handle a medical emergency, sit round the bonfire eating kebabs, chase wild boars out of camp, spend the night whispering in the tent and drive home at sunrise. Conversations play on their own when you walk up to someone, so you are not pressing E all the time.
 
 ```mermaid
 flowchart LR
-    A[Classroom<br/>Hamza's idea] --> B[Faculty room<br/>Sir Tariq joins]
+    A[Classroom<br/>Hamza's idea] --> B[Faculty room<br/>Dr Faisal Azam joins]
     B --> C[Campus at dusk<br/>Bilal's car]
     C --> D[Drive out<br/>through the main gate]
     D --> E[Jungle hunt<br/>3 animals, watch the wardens]
     E --> F[Emergency<br/>Hamza hurt at the river,<br/>30 seconds to reach him]
-    F --> G[Barbecue<br/>with the teachers]
+    F --> G[Barbecue<br/>round the bonfire]
     G --> H[Night watch<br/>drive off wild boars]
     H --> I[Tent<br/>sleep]
     I --> J[Sunrise drive<br/>back to Wah]
@@ -75,12 +75,12 @@ flowchart LR
 
 | Who | Role on the night |
 |---|---|
-| **You** | Student, in a kameez and waistcoat |
-| **Hamza** | Came up with the plan. Twists his ankle on the river rocks. |
-| **Bilal** | Has the car, so he drives |
-| **Ayesha** | Classmate, keeps the first watch with Ma'am Sana |
-| **Sir Tariq** | Teacher, says yes to the trip and runs the grill |
-| **Ma'am Sana** | Teacher, carries the first-aid kit and patches Hamza up |
+| **You** | Student. Navy jacket, backpack, red trainers |
+| **Hamza** | Orange hoodie and a backwards cap. Came up with the plan, then twists his ankle on the river rocks |
+| **Bilal** | Leather jacket, beard, sunglasses on his head. Has the car, so he drives |
+| **Mahnoor** | Lavender kurta, teal dupatta, side braid. Keeps the first watch and spots a shooting star |
+| **Dr Faisal Azam** | Tweed blazer, tie, glasses, grey beard. Says yes to the trip and runs the grill |
+| **Ma'am Musarrat** | Hijab, long coat, red first-aid pouch. Patches Hamza up |
 
 The campus is built in code like the rest of the game: an academic block with lit windows, a red brick block with the COMSATS sign, the main gate, path lamps, a car park, a classroom and a faculty room. Night has its own sky with stars, a moon and firelight at camp.
 

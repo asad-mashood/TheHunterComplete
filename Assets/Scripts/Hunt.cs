@@ -177,24 +177,38 @@ public class Hunt {
  public bool Driving=>trip&&(leg==3||leg==10)&&page==Page.Play;
  public bool TripHunt=>trip&&(leg==4||leg==8);
  public int Sky=>!trip?map:leg<=3?3:leg<=6?2:leg<=9?4:5;
- public static readonly string[] Crew={"Hamza","Bilal","Ayesha","Sir Tariq","Ma'am Sana"};
+ public static readonly string[] Crew={"Hamza","Bilal","Mahnoor","Dr Faisal Azam","Ma'am Musarrat"};
  public static V Uni(float x,float z)=>P(CX+x,z);
  public static readonly V CampFire=P(-5,8),Grill=P(-3.2f,6.2f),Tent=P(-10,12),River=P(-39.5f,13),Parked=P(-32,-28);
  public string Place=>!trip?MapName:leg==0?"Classroom":leg==1?"Faculty room":leg<=2||leg>=11?"COMSATS Wah":leg==3||leg==10?"On the road":"Shikar camp";
- static readonly string[] TripGoals={"Talk to Hamza by the window","Find Sir Tariq in the faculty room","Meet Bilal at his car","Drive out to the jungle","Hunt three animals for the barbecue","Get the first-aid kit from the car","Reach Hamza at the river","Bring the meat to the barbecue","Drive off two wild boars","Sleep in your tent","Drive back to campus","Say goodbye at the main block","Back home"};
+ static readonly string[] TripGoals={"Talk to Hamza by the window","Find Dr Faisal Azam in the faculty room","Meet Bilal at his car","Drive out to the jungle","Hunt three animals for the barbecue","Get the first-aid kit from the car","Reach Hamza at the river","Bring the meat to the barbecue","Drive off two wild boars","Sleep in your tent","Drive back to campus","Say goodbye at the main block","Back home"};
  public static string TripObjective(int l)=>TripGoals[Math.Min(l,Legs)];
- static readonly string[] TripBriefs={"5:40 PM. The last class of the semester just ended.","A trip needs a teacher. Sir Tariq is still in the faculty room.","Evening on campus. Bilal is waiting in the car park.","Out through the main gate and up into the hills.","Forest wardens walk these paths at dusk. Stay out of their sight.","Hamza slipped on the river rocks! Ma'am Sana needs her kit.","Hamza is hurt by the river, west of camp. Hurry!","The fire is ready. Sir Tariq is at the grill.","The smell of the barbecue drew wild boars to camp!","The fire burns low. Ma'am Sana keeps the first watch.","Sunrise. Bilal drives everyone back to Wah.","Back on campus. Everyone gathers by the steps.","The day is over."};
- static readonly string[] TripTalks={"Hamza: Exams are done, yaar! Let's go on a shikar tonight.","Sir Tariq: A shikar? Count me in. Ma'am Sana will bring the first-aid kit.","Bilal: Everyone in! The jungle is an hour from Wah.","Bilal: Hold on, the hill road is bumpy.","","Bilal: Here, the red bag. Run, I'll bring the torch!","Ma'am Sana: Only a sprain. Hold still, Hamza. You'll walk tomorrow.","Sir Tariq: Seekh kebabs under the stars. Best class we ever had!","","Hamza: Good night, yaar. Best shikar ever.","","Sir Tariq: Go home and rest. Next semester, we do this again.",""};
- static readonly string[] TripSpeakers={"Hamza","Sir Tariq","Bilal","Bilal","","Bilal","Ma'am Sana","Sir Tariq","","Hamza","","Sir Tariq",""};
- static readonly string[] TripDetails={"Hamza is in","Sir Tariq and Ma'am Sana join","Leave campus","","","First-aid kit","Hamza is safe","Deliver 3 meat packs","","Sleep until morning","","End the day",""};
+ static readonly string[] TripBriefs={"5:40 PM. The last class of the semester just ended.","A trip needs a teacher. Dr Faisal is still in the faculty room.","Evening on campus. Bilal is waiting in the car park.","Out through the main gate and up into the hills.","Forest wardens walk these paths at dusk. Stay out of their sight.","Hamza slipped on the river rocks! Ma'am Musarrat needs her kit.","Hamza is hurt by the river, west of camp. Hurry!","The fire is ready. Dr Faisal is at the grill.","The smell of the barbecue drew wild boars to camp!","The fire burns low. Ma'am Musarrat keeps the first watch.","Sunrise. Bilal drives everyone back to Wah.","Back on campus. Everyone gathers by the steps.","The day is over."};
+ static readonly string[] TripTalks={"Hamza: Exams are done, yaar! Let's go on a shikar tonight.","Dr Faisal: A shikar? Count me in. Ma'am Musarrat will bring the first-aid kit.","Bilal: Everyone in! The jungle is an hour from Wah.","Bilal: Hold on, the hill road is bumpy.","","Bilal: Here, the red bag. Run, I'll bring the torch!","Ma'am Musarrat: Only a sprain. Hold still, Hamza. You'll walk tomorrow.","Dr Faisal: Seekh kebabs under the stars. Best class we ever had!","","Hamza: Good night, yaar. Best shikar ever.","","Dr Faisal: Go home and rest. Next semester, we do this again.",""};
+ static readonly string[] TripSpeakers={"Hamza","Dr Faisal","Bilal","Bilal","","Bilal","Ma'am Musarrat","Dr Faisal","","Hamza","","Dr Faisal",""};
+ static readonly string[] TripDetails={"Hamza is in","Dr Faisal and Ma'am Musarrat join","Leave campus","","","First-aid kit","Hamza is safe","Deliver 3 meat packs","","Sleep until morning","","End the day",""};
  public string TripBrief=>TripBriefs[Math.Min(leg,Legs)];
- public static readonly string[] TripMemories={"Hamza: My ankle still hurts, but I'd go again tomorrow.","Ma'am Sana: Everyone came home safe. That is what matters.","Bilal: My car smells of smoke and kebabs now.","We left campus as classmates. We came back as friends."};
+ // Conversations play by themselves once you reach someone; E only skips ahead.
+ public float chat,advance,feast,stepClock;
+ public const float ChatTime=3.4f,FeastTime=14,AdvanceTime=1.8f;
+ public bool Feasting=>trip&&feast>0&&page==Page.Play;
+ public static V SeatAt(int i)=>CampFire+Forward(i*1.05f+.3f)*2.35f;
+ static readonly string[] FeastLines={"Dr Faisal: First plates go to the hunters. Well done, all of you.","Hamza: One good foot, and still the best kebabs in Pakistan.","Mahnoor: Look up. You never see stars like this in Wah.","Bilal: Next time I'm bringing a guitar. Hamza can't sing anyway.","Ma'am Musarrat: Eat slowly, everyone. The chai is nearly ready.","Hamza: Wait... did something just move in the bushes?"};
+ static readonly string[] SleepLines={"Hamza: Psst... are you awake?","You: Go to sleep, Hamza.","Hamza: Thanks for running to the river today, yaar. Seriously.","Mahnoor: Shooting star! Quick, everyone make a wish.","Ma'am Musarrat: Lights out, all of you. Long drive in the morning.","The fire burns down to embers. The jungle goes quiet."};
+ static readonly string[] DriveOut={"Bilal: Seatbelts, everyone. Ma'am, you pick the music.","Ma'am Musarrat: Something old, please. Noor Jehan.","Hamza: Sir, does this trip count for extra marks?","Dr Faisal: Only if you bring back dinner, Hamza."};
+ static readonly string[] DriveHome={"Bilal: Look at that sunrise over the hills.","Hamza: My ankle says we are never doing this again.","Mahnoor: You said that last night too. Then you ate six kebabs.","Dr Faisal: So... same time next semester?"};
+ public bool Sleeping=>Feasting&&leg==9;
+ public float SceneTime=>leg==9?SleepTime:FeastTime;
+ public const float SleepTime=15;
+ public string FeastLine{get{var lines=leg==9?SleepLines:FeastLines;float t=SceneTime;return lines[Math.Min(lines.Length-1,(int)((t-feast)/(t/lines.Length)))];}}
+ public string DriveLine{get{var lines=leg==10?DriveHome:DriveOut;return lines[Math.Min(lines.Length-1,(int)(ride/(RideTime/lines.Length)))];}}
+ public static readonly string[] TripMemories={"Hamza: My ankle still hurts, but I'd go again tomorrow.","Ma'am Musarrat: Everyone came home safe. That is what matters.","Bilal: My car smells of smoke and kebabs now.","We left campus as classmates. We came back as friends."};
  public void ContinueTrip(){
   if(leg>=Legs)leg=0;
   story=false;trip=true;map=0;
   if(leg==4)meat=0;
   Begin(0);
-  ride=0;rescue=RescueTime;
+  ride=0;rescue=RescueTime;chat=advance=feast=stepClock=0;
   float face=0;V at=hero.p;
   switch(leg){
    case 0:at=Uni(0,417.2f);mission=Uni(-4.3f,422.4f);break;
@@ -235,11 +249,22 @@ public class Hunt {
  void FinishRide(){leg++;ContinueTrip();sound("reward");}
  void TripInteract(){
   if(Driving){FinishRide();return;}
+  if(feast>0){feast=Min(feast,.01f);return;}
+  if(advance>0)return;
   if(TripHunt){Collect();return;}
   if(leg>=Legs)return;
   if(Distance>2){Tell("Move closer to the gold marker");return;}
   if(Cargo>0&&meat<Cargo){Tell("Missing meat   /   Hunt "+(Cargo-meat)+" more");return;}
   if(Cargo>0)meat-=Cargo;
+  chat=0;
+  if(leg==7){
+   // everyone sits down around the fire to eat before the night goes wrong
+   feast=FeastTime;hero.p=SeatAt(5);hero.yaw=yaw=Bearing(CampFire-hero.p);sound("reward");save();return;
+  }
+  if(leg==9){
+   // crawl into the tent and watch the night pass
+   feast=SleepTime;hero.p=Tent;sound("reward");save();return;
+  }
   V previous=hero.p;float face=yaw;
   leg++;sound("reward");
   if(leg==Legs){
@@ -248,7 +273,7 @@ public class Hunt {
   }
   ContinueTrip();
   if(leg==6||leg==7){hero.p=previous;yaw=hero.yaw=face;}
-  if(leg==2)Tell("Sir Tariq and Ma'am Sana are coming along",3);
+  if(leg==2)Tell("Dr Faisal and Ma'am Musarrat are coming along",3);
   if(leg==6)Tell("First-aid kit   /   Run to the river",3);
   if(leg==7)Tell("Hamza is patched up   /   Back to camp",3);
  }
@@ -302,7 +327,7 @@ public class Hunt {
  public bool Endless=>mode==5;
  public bool Cabin=>story&&(chapter<3||chapter>=14&&page!=Page.Won);
  public bool TaskOnly=>story&&chapter!=4&&chapter!=9&&chapter!=12||trip&&!TripHunt;
- public bool Talking=>(story&&!Cabin&&chapter!=11||trip&&!Driving&&leg<Legs)&&page==Page.Play&&!showMap&&TaskOnly&&Distance<=2;
+ public bool Talking=>(story&&!Cabin&&chapter!=11||trip&&!Driving&&leg<Legs&&feast<=0&&advance<=0)&&page==Page.Play&&!showMap&&TaskOnly&&Distance<=2;
  public string Speaker=>trip?TripSpeakers[Math.Min(leg,Legs)]:Market?"Bram":chapter==8?"Mira":chapter==10?"Nara":"Kael";
  public string Detail=>trip?TripDetails[Math.Min(leg,Legs)]:chapter==3?"Kael joins your crew":chapter==5?"3 packs for the shelter":chapter==6?"Payment   +450":chapter==7?(boots?"Boots equipped":"Cost   200 coins"):chapter==8?"Hand over the medical bag":chapter==10?"Payment   +500":"Payment   +700";
  public bool Market=>story&&chapter>=5&&chapter<=7;
@@ -491,7 +516,7 @@ public class Hunt {
    if(Endless){endlessBest=Math.Max(endlessBest,score);if(score%10==0){wins++;if(skin==1)sound("sheru");}}
    Claim(a);Replace(a);Tell(Endless?"Tier "+(score+1)+"    /    Difficulty increased":"Fresh tracks in the valley");return;
   }
-  if(score==Quota){wins++;chapters|=1<<map;Claim(a);page=Page.Won;sound("win");if(skin==1)sound("sheru");if(story){chapter++;save();}if(trip){leg++;save();}}
+  if(score==Quota){wins++;chapters|=1<<map;Claim(a);page=Page.Won;sound("win");if(skin==1)sound("sheru");if(story){chapter++;save();}if(trip){leg++;page=Page.Play;advance=AdvanceTime;save();Tell(leg==5?"Three for the barbecue   /   Head back to camp":"The boars ran off   /   Camp is safe again",2.4f);}}
  }
  public void Tick(float dt,float x,float z,bool run,bool jump,bool attack){
   if(page==Page.Menu||page==Page.Heroes||page==Page.Modes){time+=dt;return;}if(page==Page.Won){foreach(var a in actors)if(a.hp<=0)a.dead+=dt;return;}if(page==Page.Fallen){hero.dead+=dt;if(hero.dead>=2)page=Page.Lost;return;}
@@ -503,7 +528,20 @@ public class Hunt {
    if(ride>=RideTime)FinishRide();
    return;
   }
-  if(trip&&leg==6&&(rescue-=dt)<=0){rescue=0;page=Page.Lost;sound("loss");return;}
+  if(trip){
+   stepClock+=dt;
+   if(feast>0){
+    feast-=dt;hero.speed=hero.gait=0;noticeTime=Max(0,noticeTime-dt);
+    if(feast<=0){
+     feast=0;bool night=leg==7;leg++;ContinueTrip();
+     if(night){sound("call");Tell("Wild boars!   /   Drive them away from camp",3);}else Tell("Morning   /   Pack up, Bilal is driving",3);
+    }
+    return;
+   }
+   if(advance>0&&(advance-=dt)<=0){advance=0;ContinueTrip();return;}
+   if(Talking){chat+=dt;if(chat>=ChatTime){TripInteract();return;}}else chat=0;
+  }
+  if(trip&&leg==6&&!Talking&&(rescue-=dt)<=0){rescue=0;page=Page.Lost;sound("loss");return;}
   if(!Cabin&&!trip&&partner>=3&&skin!=partner){
    escort.avatar=partner;
    V aim=hero.p+Forward(yaw-1.57f)*1.65f+Forward(yaw)*.62f;

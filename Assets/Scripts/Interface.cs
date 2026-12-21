@@ -122,6 +122,17 @@ public abstract class Interface {
  }
  public void Camera(float clock){
 
+  if(g.Sleeping){
+   // outside the glowing tent, the dying fire in front, the camera drifting up to the stars
+   V to=V.Normalize(CampFire-Tent),side=new V(to.Z,0,-to.X);
+   float late=1-g.feast/SleepTime;
+   eye=Tent+to*4.6f+side*2.4f+V.UnitY*(1.35f+late*.9f);
+   look=Tent+to*.6f+V.UnitY*(.9f+late*3.2f);camDist=0;return;
+  }
+  if(g.Feasting){
+   float spin=.9f+clock*.07f;
+   eye=CampFire+Forward(spin)*5.4f+V.UnitY*2.25f;look=CampFire+V.UnitY*.75f;camDist=0;return;
+  }
   if(g.Talking){
    V focus=g.mission+(g.Market?P(0,2.14f):V.Zero);
    V front=g.Market?P(0,-1):Forward(Bearing(g.hero.p-focus));
@@ -477,6 +488,26 @@ public abstract class Interface {
    Text("Choose where your pay goes. Your decision changes the ending.",261,637,18,sage);
    return;
   }
+  if(g.Feasting||g.trip&&g.Talking){
+   // One Night Out talks play like subtitles and move on by themselves.
+   string said=g.Feasting?g.FeastLine:g.Line;
+   int cut=said.IndexOf(": ");
+   string who=cut>0?said.Substring(0,cut):g.Speaker,words=cut>0?said.Substring(cut+2):said;
+   float done=g.Feasting?1-g.feast/g.SceneTime:Limit(g.chat/ChatTime,0,1);
+   if(g.Sleeping){
+    float late=1-g.feast/SleepTime;
+    Box(0,0,1280,720,0x03050b,.25f+.45f*late+.3f*Limit((late-.8f)*5,0,1));
+    for(int z=0;z<3;z++){float u=(g.time*.35f+z*.33f)%1;Text("z",520+z*26+u*30,250-u*90-z*14,20+z*8,white);}
+   }
+   Box(240,548,800,128,dark,.9f);Box(240,548,6,128,gold);
+   Text(who,272,560,27,gold);
+   Text(words,272,600,24,white);
+   if(!g.Feasting&&g.Detail!="")Text(g.Detail,800,566,19,mint);
+   Bar(240,672,800*done,4,1,gold);
+   Text(g.Sleeping?"Night in the tent    /    E   Skip":g.Feasting?"Barbecue night    /    E   Skip":"E   Skip",g.Feasting?815:955,640,16,sage);
+   if(g.Feasting&&g.noticeTime>0&&!string.IsNullOrWhiteSpace(g.notice)){Box(368,480,571,49,dark,.94f);Text(g.notice,389,490,22,mint);}
+   return;
+  }
   if(g.Talking){
    Box(254,474,772,197,dark,.97f);
    Box(254,474,6,197,gold);
@@ -492,15 +523,22 @@ public abstract class Interface {
    return;
   }
   if(g.trip&&(g.OnCampus||g.Driving)){
-   Box(28,24,640,106,dark,.94f);Box(28,24,5,106,gold);
+   bool brief=g.stepClock<7;
+   Box(28,24,640,brief?106:62,dark,.94f);Box(28,24,5,brief?106:62,gold);
    Text(g.Place+"    /    "+g.Objective,46,35,27,gold);
-   Text(g.Line,46,79,20,white);
+   if(brief)Text(g.Line,46,79,20,white);
    Box(325,631,630,57,dark,.95f);
-   string tip=g.Driving?"E    Skip the drive":g.Distance<=2?"E     /     "+g.Objective:
+   string tip=g.Driving?"E    Skip the drive":g.Distance<=2?g.Objective:
     "WASD   Walk    /    Shift   Run    /    "+Direction(Bearing(g.mission-g.hero.p))+"   "+(int)Math.Ceiling(g.Distance)+" m to the gold marker";
    Text(tip,346,646,g.Driving||g.Distance<=2?22:19,gold);
-   if(g.Driving)Bar(325,624,630*Limit(g.ride/RideTime,0,1),5,1,gold);
-   if(g.noticeTime>0&&!string.IsNullOrWhiteSpace(g.notice)){Box(368,566,571,49,dark,.94f);Text(g.notice,389,576,22,mint);}
+   if(g.Driving){
+    Bar(325,624,630*Limit(g.ride/RideTime,0,1),5,1,gold);
+    string said=g.DriveLine;int cut=said.IndexOf(": ");
+    Box(240,520,800,90,dark,.86f);Box(240,520,6,90,gold);
+    Text(said.Substring(0,cut),272,530,24,gold);
+    Text(said.Substring(cut+2),272,566,22,white);
+   }
+   if(!g.Driving&&g.noticeTime>0&&!string.IsNullOrWhiteSpace(g.notice)){Box(368,566,571,49,dark,.94f);Text(g.notice,389,576,22,mint);}
    if(Button("Pause",26,false,1095,151,49,22))g.page=Page.Pause;
    return;
   }
@@ -515,13 +553,14 @@ public abstract class Interface {
   }
   if(g.showMap){Map();return;}
   if(g.Campaign){
-   Box(26,149,471,97,dark,.92f);
+   bool brief=!g.trip||g.stepClock<7;
+   Box(26,149,471,brief?97:66,dark,.92f);
    Text((g.trip?g.leg+1:g.chapter).ToString("00")+"    "+g.Objective,42,158,23,gold);
    if(g.trip&&g.leg==6){Box(392,149,105,38,0xbd3f23);Text((int)Math.Ceiling(g.rescue)+" s",410,154,26,white);}
-   Text(g.Line,42,190,18,white);
+   if(brief)Text(g.Line,42,190,18,white);
    Box(26,249,471,41,dark,.94f);
    Text(g.Package+"    /    Meat "+g.meat+"    /    "+g.coins+" coins",42,257,20,mint);
-   if(g.TaskOnly)Text(g.Distance<=2?"Press E to interact":Direction(Bearing(g.mission-g.hero.p))+"   /   "+(int)Math.Ceiling(g.Distance)+" m to gold marker",42,216,18,mint);
+   if(g.TaskOnly)Text(g.Distance<=2?(g.trip?"Talking...":"Press E to interact"):Direction(Bearing(g.mission-g.hero.p))+"   /   "+(int)Math.Ceiling(g.Distance)+" m to gold marker",42,brief?216:188,18,mint);
   }
   Mini();
   if(g.partner>=3){

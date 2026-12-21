@@ -408,6 +408,7 @@ internal sealed class Test
         Check(t.trip && !t.story && t.leg == 0 && t.Indoor && t.OnCampus && t.TaskOnly && t.Goal == 0 && t.Guards == 0, "classroom opening");
         for (int i = 0; i < 240; i++) t.Tick(Dt, 0, 1, true, false, false);
         Check(t.hero.p.Z <= 424.21f && t.Indoor, "classroom wall stops you");
+        t.hero.p = Uni(0, 417.2f);
         for (int i = 0; i < 240; i++) t.Tick(Dt, -1, 0, true, false, false);
         Check(t.hero.p.X >= CX - 6.21f, "side wall stops you");
         t.hero.p = Uni(0, 417.2f);
@@ -418,6 +419,7 @@ internal sealed class Test
             Check(t.leg == n && t.page == Page.Play, "night stage " + n);
             if (t.Driving)
             {
+                Check(t.DriveLine.Contains(":"), "car chatter " + n);
                 for (int i = 0; i < (int)(RideTime / Dt) + 4 && t.leg == n; i++) t.Tick(Dt, 0, 0, false, false, false);
                 Check(t.leg == n + 1 && !t.Driving, "drive " + n);
                 continue;
@@ -429,16 +431,19 @@ internal sealed class Test
                 Check(t.actors.Where(a => a.type != 3).All(a => (a.p - CampFire).Length() > 9), "animals start away from camp");
                 int quota = t.Quota;
                 for (int j = 0; j < quota; j++) Take();
-                Check(t.page == Page.Won && t.leg == n + 1, "night hunt " + n);
-                t.Proceed();
+                Check(t.page == Page.Play && t.leg == n + 1 && t.advance > 0, "night hunt " + n);
+                for (int i = 0; i < 200 && t.advance > 0; i++) t.Tick(Dt, 0, 0, false, false, false);
+
                 continue;
             }
             if (t.Cargo > 0) Check(t.meat >= t.Cargo, "meat for the barbecue");
             t.hero.p = t.mission;
             Check(t.Talking && t.Speaker.Length > 0 && t.Line.Contains(":"), "conversation " + n);
             int meat = t.meat;
-            t.Interact();
-            if (n == 7) Check(t.meat == meat - 3, "barbecue uses the meat");
+            if (n == 0) for (int i = 0; i < 200 && t.leg == 0; i++) t.Tick(Dt, 0, 0, false, false, false); else t.Interact();
+            if (n == 7) Check(t.meat == meat - 3 && t.Feasting && t.leg == 7, "barbecue uses the meat");
+            if (n == 9) Check(t.Sleeping && t.leg == 9, "night in the tent");
+            for (int i = 0; i < 1000 && t.feast > 0; i++) t.Tick(Dt, 0, 0, false, false, false);
         }
         Check(t.page == Page.Finale && t.tripDone && t.leg == Legs, "night ending");
         Check(t.coins >= wallet + 1500, "first finish reward");

@@ -194,16 +194,20 @@ A flood has cut off three camps in Kala Valley. You live in a lodge at home, you
 ```mermaid
 flowchart TB
     subgraph Home
+        direction LR
         C0[1 Answer the radio] --> C1[2 Pack medicine] --> C2[3 Leave the lodge]
     end
     subgraph The_Edge
+        direction LR
         C3[4 Meet Kael] --> C4[5 Hunt: 3 meat packs] --> C5[6 Deliver to Bram]
         C5 --> C6[7 Collect 450 coins] --> C7[8 Buy trail boots, 200 coins]
     end
     subgraph Mist_River
+        direction LR
         C8[9 Find Mira] --> C9[10 Hunt: 5 meat packs] --> C10{11 Nara's offer}
     end
     subgraph Ember_Camp
+        direction LR
         C11[12 Light the beacon] --> C12[13 Hunt: 7 meat packs] --> C13{14 Kael's offer}
     end
     C2 --> C3

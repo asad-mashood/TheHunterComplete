@@ -9,7 +9,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Language](https://img.shields.io/badge/code-C%23-9b4f96)
 
-[**Download for Windows**](https://github.com/asad-mashood/TheHunterComplete/releases/latest) · [Run from source](#run-it-yourself) · [Performance notes](Performance_Report.md)
+[**Download for Windows**](https://github.com/asad-mashood/TheHunterComplete/releases/latest) · [Run from source](#run-it-yourself) · [Performance notes](Performance_Report.md) · [Final report (PDF)](docs/The_Hunter_Final_Report.pdf)
 
 <img src="docs/screenshot-menu.png" alt="The Hunter main menu with a deer grazing in the forest" width="860">
 
@@ -188,7 +188,7 @@ Most of the world is built from code instead of imported models: trees, animals,
 | `Interface.cs` | Menus and HUD |
 | `HunterGame.cs` | Connects it all to Unity: input, camera, audio, saving |
 
-Recent speed-ups are written up in [`Performance_Report.md`](Performance_Report.md).
+Recent speed-ups are written up in [`Performance_Report.md`](Performance_Report.md). The full course report (proposal, the game as built, both stories, testing and references) is in [`docs/The_Hunter_Final_Report.pdf`](docs/The_Hunter_Final_Report.pdf).
 
 ### Tests
 
